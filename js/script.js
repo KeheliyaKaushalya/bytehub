@@ -1,20 +1,17 @@
-// Supabase Configuration
-const SUPABASE_URL = "https://kpkkxdprrztihzixjdnf.supabase.co";
-const SUPABASE_ANON_KEY =
-  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imtwa2t4ZHBycnp0aWh6aXhqZG5mIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDk5NjQzMzcsImV4cCI6MjA2NTU0MDMzN30.Vw9E1CfM2QgY5MhPpC6qJhjKQzPdHnJhZ2qJ7Y5qW5E";
-
-// Initialize Supabase Client
-const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
+import { supabase } from "./client";
+import { mountShop, home, catalog, artwork } from "./store";
+import "font-awesome/css/font-awesome.min.css";
+import "@fontsource/poppins/latin-400.css";
+import "@fontsource/poppins/latin-600.css";
+import "@fontsource/poppins/latin-700.css";
 // DOM Elements
-let searchForm, shoppingCart, navbar, loginDropdown;
+let navbar, loginDropdown;
 let currentUser = null;
 
 // Initialize Application
 document.addEventListener("DOMContentLoaded", async () => {
+  mountShop();
   // Cache DOM elements
-  searchForm = document.querySelector(".search-form");
-  shoppingCart = document.getElementById("cart-dropdown");
   navbar = document.querySelector(".navbar");
   loginDropdown = document.getElementById("login-dropdown");
 
@@ -22,46 +19,24 @@ document.addEventListener("DOMContentLoaded", async () => {
   initUI();
 
   // Check authentication status
+  busy = true;
   await checkAuth();
 
   // Load cart
   await loadCart();
 
+  busy = false;
   // Load page-specific content
   loadPageContent();
 });
 
 // UI Initialization
 function initUI() {
-  // Search button
-  const searchBtn = document.getElementById("search-btn");
-  if (searchBtn) {
-    searchBtn.onclick = () => {
-      searchForm?.classList.toggle("active");
-      shoppingCart?.classList.remove("active");
-      loginDropdown?.classList.remove("active");
-      navbar?.classList.remove("active");
-    };
-  }
-
-  // Cart button
-  const cartBtn = document.getElementById("cart-btn");
-  if (cartBtn) {
-    cartBtn.onclick = () => {
-      shoppingCart?.classList.toggle("active");
-      searchForm?.classList.remove("active");
-      loginDropdown?.classList.remove("active");
-      navbar?.classList.remove("active");
-    };
-  }
-
   // Login button
   const loginBtn = document.getElementById("login-btn");
   if (loginBtn) {
     loginBtn.onclick = () => {
       loginDropdown?.classList.toggle("active");
-      searchForm?.classList.remove("active");
-      shoppingCart?.classList.remove("active");
       navbar?.classList.remove("active");
     };
   }
@@ -71,19 +46,9 @@ function initUI() {
   if (menuBtn) {
     menuBtn.onclick = () => {
       navbar?.classList.toggle("active");
-      searchForm?.classList.remove("active");
-      shoppingCart?.classList.remove("active");
       loginDropdown?.classList.remove("active");
     };
   }
-
-  // Close dropdowns on scroll
-  window.onscroll = () => {
-    searchForm?.classList.remove("active");
-    shoppingCart?.classList.remove("active");
-    loginDropdown?.classList.remove("active");
-    navbar?.classList.remove("active");
-  };
 
   // Login form
   const loginForm = document.getElementById("login-form");
@@ -101,12 +66,6 @@ function initUI() {
   const searchFormEl = document.getElementById("search-form");
   if (searchFormEl) {
     searchFormEl.onsubmit = handleSearch;
-  }
-
-  // Newsletter form
-  const newsletterForm = document.getElementById("newsletter-form");
-  if (newsletterForm) {
-    newsletterForm.onsubmit = handleNewsletter;
   }
 }
 
@@ -147,6 +106,15 @@ function showAuthenticatedUI() {
 
   if (guestDiv) guestDiv.style.display = "none";
   if (userDiv) userDiv.style.display = "block";
+  if (
+    userDiv &&
+    currentUser?.profile?.is_admin &&
+    !userDiv.querySelector(".admin-link")
+  )
+    userDiv.insertAdjacentHTML(
+      "beforeend",
+      '<a class="btn admin-link" href="admin.html">Admin panel</a>',
+    );
   if (userNameSpan && currentUser?.profile) {
     userNameSpan.textContent =
       currentUser.profile.full_name || currentUser.email;
@@ -192,15 +160,8 @@ async function handleLogin(e) {
   await updateUserProfile();
   showAuthenticatedUI();
   await loadCart();
+  loginDropdown?.classList.remove("active");
   showAlert("Login successful!", "success");
-
-  // Check if user is admin and redirect
-  if (
-    currentUser?.profile?.is_admin &&
-    window.location.pathname.includes("admin")
-  ) {
-    // Already in admin
-  }
 }
 
 async function handleLogout() {
@@ -213,17 +174,9 @@ async function handleLogout() {
 
   currentUser = null;
   showGuestUI();
-  localStorage.removeItem("cart");
-  showAlert("Logged out successfully", "success");
 
-  if (
-    window.location.pathname.includes("dashboard") ||
-    window.location.pathname.includes("admin")
-  ) {
-    window.location.href = "index.html";
-  }
+  location.replace("index.html");
 }
-
 async function handleRegister(e) {
   e.preventDefault();
 
@@ -259,32 +212,14 @@ async function handleRegister(e) {
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
+    options: { data: { full_name: fullName, phone, address } },
   });
-
-  if (error) {
-    showAlert(error.message, "error");
-    return;
-  }
-
-  // Create user profile
-  if (data.user) {
-    const { error: profileError } = await supabase
-      .from("user_profiles")
-      .insert([
-        {
-          id: data.user.id,
-          full_name: fullName,
-          phone: phone,
-          address: address,
-        },
-      ]);
-
-    if (profileError) {
-      console.error("Profile creation error:", profileError);
-    }
-  }
-
-  showAlert("Registration successful! Please login now.", "success");
+  if (error) return showAlert(error.message, "error");
+  showAlert(
+    data.session
+      ? "Registration successful"
+      : "Check your email to confirm your account",
+  );
   setTimeout(() => {
     window.location.href = "index.html";
   }, 2000);
@@ -292,144 +227,179 @@ async function handleRegister(e) {
 
 // Cart Functions
 let cart = [];
+let busy = false;
+function refreshCart() {
+  renderCart();
+  updateCartPageUI();
+}
+
+function productLine(p, quantity) {
+  return {
+    id: p.id,
+    name: p.name,
+    price: Number(p.price),
+    image: p.image_url,
+    stock: p.stock_quantity,
+    quantity,
+  };
+}
 
 async function loadCart() {
-  if (currentUser) {
-    const { data, error } = await supabase
-      .from("cart_items")
-      .select("*, products(*)")
-      .eq("user_id", currentUser.id);
-
-    if (!error && data) {
-      cart = data.map((item) => ({
-        id: item.product_id,
-        cartItemId: item.id,
-        name: item.products?.name,
-        price: parseFloat(item.products?.price),
-        quantity: item.quantity,
-        image: item.products?.image_url,
-      }));
+  cart = [];
+  try {
+    let guest = [];
+    try {
+      const saved = JSON.parse(localStorage.getItem("cart") || "[]");
+      if (Array.isArray(saved))
+        guest = saved.filter(
+          (x) =>
+            typeof x?.id === "string" &&
+            /^[a-f0-9-]+$/i.test(x.id) &&
+            Number.isSafeInteger(x.quantity) &&
+            x.quantity > 0,
+        );
+    } catch {
+      showAlert("Saved cart could not be read", "error");
     }
-  } else {
-    // Load from localStorage for guests
-    cart = JSON.parse(localStorage.getItem("cart") || "[]");
-  }
-
-  renderCart();
-}
-
-function renderCart() {
-  const cartItemsContainer = document.getElementById("cart-items");
-  const cartTotalEl = document.getElementById("cart-total");
-
-  if (!cartItemsContainer) return;
-
-  if (cart.length === 0) {
-    cartItemsContainer.innerHTML =
-      '<p class="empty-cart-message">Your cart is empty</p>';
-    if (cartTotalEl) cartTotalEl.textContent = "Total: Rs.0/-";
-    return;
-  }
-
-  let html = "";
-  let total = 0;
-
-  cart.forEach((item) => {
-    const itemTotal = item.price * item.quantity;
-    total += itemTotal;
-
-    html += `
-            <div class="box">
-                <i class="fa fa-trash" onclick="removeFromCart('${item.id}')"></i>
-                <img src="${item.image || "https://via.placeholder.com/80"}" alt="${item.name}">
-                <div class="content">
-                    <h3>${item.name}</h3>
-                    <span class="price">Rs.${item.price.toLocaleString()}/-</span>
-                    <span class="quantity">Qty: ${item.quantity}</span>
-                </div>
-            </div>
-        `;
-  });
-
-  cartItemsContainer.innerHTML = html;
-  if (cartTotalEl)
-    cartTotalEl.textContent = `Total: Rs.${total.toLocaleString()}/-`;
-}
-
-async function addToCart(productId, name, price, image) {
-  // Check if already in cart
-  const existingItem = cart.find((item) => item.id === productId);
-
-  if (existingItem) {
-    existingItem.quantity++;
-  } else {
-    cart.push({
-      id: productId,
-      name,
-      price: parseFloat(price),
-      quantity: 1,
-      image,
-    });
-  }
-
-  if (currentUser) {
-    // Sync with database
-    const { error } = await supabase.from("cart_items").upsert(
-      [
-        {
-          user_id: currentUser.id,
-          product_id: productId,
-          quantity: existingItem ? existingItem.quantity : 1,
-        },
-      ],
-      { onConflict: "user_id,product_id" },
-    );
-
-    if (error) {
-      console.error("Cart sync error:", error);
-    }
-  } else {
-    // Save to localStorage
-    localStorage.setItem("cart", JSON.stringify(cart));
-  }
-
-  renderCart();
-  showAlert("Added to cart!", "success");
-}
-
-async function removeFromCart(productId) {
-  const index = cart.findIndex((item) => item.id === productId);
-
-  if (index > -1) {
-    const cartItem = cart[index];
-
-    if (currentUser && cartItem.cartItemId) {
-      await supabase.from("cart_items").delete().eq("id", cartItem.cartItemId);
-    }
-
-    cart.splice(index, 1);
-    localStorage.setItem("cart", JSON.stringify(cart));
-    renderCart();
-  }
-}
-
-async function updateCartQuantity(productId, newQuantity) {
-  if (newQuantity < 1) return removeFromCart(productId);
-
-  const item = cart.find((item) => item.id === productId);
-  if (item) {
-    item.quantity = newQuantity;
-
-    if (currentUser && item.cartItemId) {
-      await supabase
+    if (currentUser) {
+      const { data } = await supabase
         .from("cart_items")
-        .update({ quantity: newQuantity })
-        .eq("id", item.cartItemId);
+        .select("quantity, products(*)")
+        .eq("user_id", currentUser.id)
+        .throwOnError();
+      cart = data.map((row) => productLine(row.products, row.quantity));
     }
-
-    localStorage.setItem("cart", JSON.stringify(cart));
-    renderCart();
+    if (guest.length) {
+      const { data } = await supabase
+        .from("products")
+        .select("*")
+        .in(
+          "id",
+          guest.map((x) => x.id),
+        )
+        .throwOnError();
+      const merged = new Map(cart.map((x) => [x.id, x]));
+      const changes = [];
+      let adjusted = data.length !== guest.length;
+      for (const p of data) {
+        const old = merged.get(p.id)?.quantity || 0;
+        const local = guest.find((x) => x.id === p.id);
+        if (!local) continue;
+        const wanted = old + local.quantity;
+        const qty = Math.max(old, Math.min(p.stock_quantity, wanted));
+        if (qty !== wanted) adjusted = true;
+        if (qty > old) {
+          merged.set(p.id, productLine(p, qty));
+          if (currentUser)
+            changes.push({
+              user_id: currentUser.id,
+              product_id: p.id,
+              quantity: qty,
+            });
+        }
+      }
+      if (changes.length)
+        await supabase
+          .from("cart_items")
+          .upsert(changes, { onConflict: "user_id,product_id" })
+          .throwOnError();
+      cart = [...merged.values()];
+      if (currentUser) localStorage.removeItem("cart");
+      else localStorage.setItem("cart", JSON.stringify(cart));
+      if (adjusted)
+        showAlert("Some items were unavailable. Review your cart.", "error");
+    }
+  } catch {
+    showAlert("Cart sync failed. Reload to retry.", "error");
   }
+  refreshCart();
+}
+
+async function changeCart(id, value, add = false) {
+  if (busy) return;
+  busy = true;
+  try {
+    const old = cart.find((x) => x.id === id);
+    const qty = add ? (old?.quantity || 0) + value : value;
+    if (!Number.isSafeInteger(qty) || qty < 0 || (add && value < 1))
+      return showAlert("Enter a positive whole quantity", "error");
+    const next = cart.slice();
+    if (qty) {
+      const { data: p } = await supabase
+        .from("products")
+        .select("*")
+        .eq("id", id)
+        .single()
+        .throwOnError();
+      if (qty > p.stock_quantity)
+        return showAlert("Only " + p.stock_quantity + " in stock", "error");
+      next[old ? cart.indexOf(old) : cart.length] = productLine(p, qty);
+    } else if (old) next.splice(cart.indexOf(old), 1);
+    if (currentUser) {
+      const table = supabase.from("cart_items");
+      if (qty)
+        await table
+          .upsert(
+            { user_id: currentUser.id, product_id: id, quantity: qty },
+            { onConflict: "user_id,product_id" },
+          )
+          .throwOnError();
+      else
+        await table
+          .delete()
+          .eq("user_id", currentUser.id)
+          .eq("product_id", id)
+          .throwOnError();
+    } else localStorage.setItem("cart", JSON.stringify(next));
+    cart = next;
+    refreshCart();
+    if (add) showAlert("Added to cart");
+  } catch {
+    showAlert("Cart change failed. Reload and try again.", "error");
+  } finally {
+    busy = false;
+  }
+}
+function addToCart(id, qty = 1) {
+  return changeCart(id, qty, true);
+}
+function removeFromCart(id) {
+  return changeCart(id, 0);
+}
+function updateCartQuantity(id, qty) {
+  return changeCart(id, qty);
+}
+
+async function handleCheckout() {
+  if (!currentUser) {
+    loginDropdown?.classList.add("active");
+    document.getElementById("login-email")?.focus();
+    return showAlert("Sign in to place your order", "error");
+  }
+  if (
+    busy ||
+    !cart.length ||
+    !confirm("Place this order? No online payment will be taken.")
+  )
+    return;
+  busy = true;
+  try {
+    const expected = Object.fromEntries(
+      cart.map((x) => [x.id, [x.quantity, x.price]]),
+    );
+    await supabase.rpc("checkout_cart", { expected }).throwOnError();
+    location.assign("orders.html");
+  } catch {
+    await loadCart();
+    showAlert("Check your orders and updated cart before retrying.", "error");
+  } finally {
+    busy = false;
+  }
+}
+function renderCart() {
+  const counter = document.getElementById("count");
+  if (counter)
+    counter.textContent = cart.reduce((n, row) => n + row.quantity, 0);
 }
 
 // Search Function
@@ -441,30 +411,17 @@ function handleSearch(e) {
   }
 }
 
-// Newsletter Function
-function handleNewsletter(e) {
-  e.preventDefault();
-  const email = e.target.querySelector('input[type="email"]').value;
-
-  if (validateEmail(email)) {
-    showAlert("Thank you for subscribing!", "success");
-    e.target.reset();
-  } else {
-    showAlert("Please enter a valid email address", "error");
-  }
-}
-
 // Load Page-Specific Content
 function loadPageContent() {
   const path = window.location.pathname;
+  if (path.includes("admin")) return;
 
   if (path.includes("products.html")) {
-    loadProducts();
+    catalog(addToCart);
   } else if (path.includes("product-detail.html")) {
     loadProductDetail();
   } else if (path.includes("index.html") || path.endsWith("/")) {
-    loadFeaturedProducts();
-    loadCategories();
+    home(addToCart);
   } else if (path.includes("cart.html")) {
     loadCartPage();
   } else if (path.includes("faq.html")) {
@@ -477,134 +434,8 @@ function loadPageContent() {
     setupRegistration();
   } else if (path.includes("contact.html")) {
     setupContactForm();
-  } else if (path.includes("admin")) {
-    loadAdminContent();
   }
 }
-
-// Load Featured Products on Homepage
-async function loadFeaturedProducts() {
-  const container = document.querySelector(
-    "#featured-products .swiper-wrapper",
-  );
-  if (!container) return;
-
-  const { data, error } = await supabase
-    .from("products")
-    .select("*, categories(name)")
-    .eq("featured", true)
-    .limit(8);
-
-  if (error || !data) {
-    container.innerHTML = "<p>Error loading products</p>";
-    return;
-  }
-
-  let html = "";
-  data.forEach((product) => {
-    html += `
-            <div class="swiper-slide box">
-                <img src="${product.image_url || "https://via.placeholder.com/200"}" alt="${product.name}">
-                <h3>${product.name}</h3>
-                <div class="price">Rs.${parseFloat(product.price).toLocaleString()}/-</div>
-                <div class="stock">${product.stock_quantity > 0 ? "In Stock" : "Out of Stock"}</div>
-                <a href="product-detail.html?id=${product.id}" class="btn">View Details</a>
-                <button class="btn btn-primary" onclick="addToCart('${product.id}', '${product.name}', ${product.price}, '${product.image_url}')" ${product.stock_quantity < 1 ? "disabled" : ""}>Add to Cart</button>
-            </div>
-        `;
-  });
-
-  container.innerHTML = html;
-
-  // Initialize Swiper
-  new Swiper("#featured-products", {
-    loop: true,
-    spaceBetween: 20,
-    autoplay: { delay: 5000, disableOnInteraction: false },
-    breakpoints: {
-      0: { slidesPerView: 1 },
-      768: { slidesPerView: 2 },
-      1020: { slidesPerView: 3 },
-    },
-  });
-}
-
-// Load Categories
-async function loadCategories() {
-  const container = document.getElementById("categories-container");
-  if (!container) return;
-
-  const { data, error } = await supabase.from("categories").select("*");
-
-  if (error || !data) return;
-
-  let html = "";
-  data.forEach((cat) => {
-    html += `
-            <div class="box">
-                <img src="${cat.image_url || "https://via.placeholder.com/150"}" alt="${cat.name}">
-                <h3>${cat.name}</h3>
-                <a href="products.html?category=${cat.id}" class="btn">Shop Now</a>
-            </div>
-        `;
-  });
-
-  container.innerHTML = html;
-}
-
-// Load Products Page
-async function loadProducts() {
-  const container = document.getElementById("products-grid");
-  if (!container) return;
-
-  const urlParams = new URLSearchParams(window.location.search);
-  const searchQuery = urlParams.get("search");
-  const categoryId = urlParams.get("category");
-
-  let query = supabase.from("products").select("*, categories(name)");
-
-  if (searchQuery) {
-    query = query.ilike("name", `%${searchQuery}%`);
-  }
-
-  if (categoryId) {
-    query = query.eq("category_id", categoryId);
-  }
-
-  const { data, error } = await query;
-
-  if (error || !data) {
-    container.innerHTML = "<p>Error loading products</p>";
-    return;
-  }
-
-  if (data.length === 0) {
-    container.innerHTML =
-      '<div class="empty-state"><i class="fa fa-search"></i><h3>No products found</h3><p>Try a different search term</p></div>';
-    return;
-  }
-
-  let html = "";
-  data.forEach((product) => {
-    html += `
-            <div class="product-card">
-                <img src="${product.image_url || "https://via.placeholder.com/200"}" alt="${product.name}">
-                <h3>${product.name}</h3>
-                <div class="price">Rs.${parseFloat(product.price).toLocaleString()}/-</div>
-                <div class="stock">${product.stock_quantity > 0 ? `${product.stock_quantity} in stock` : "Out of Stock"}</div>
-                <p class="description">${product.description?.substring(0, 100) || ""}...</p>
-                <div style="display: flex; gap: 1rem; margin-top: 1rem;">
-                    <a href="product-detail.html?id=${product.id}" class="btn">View</a>
-                    <button class="btn btn-primary" onclick="addToCart('${product.id}', '${product.name}', ${product.price}, '${product.image_url}')" ${product.stock_quantity < 1 ? "disabled" : ""}>Add to Cart</button>
-                </div>
-            </div>
-        `;
-  });
-
-  container.innerHTML = html;
-}
-
-// Load Product Detail
 async function loadProductDetail() {
   const urlParams = new URLSearchParams(window.location.search);
   const productId = urlParams.get("id");
@@ -636,7 +467,13 @@ async function loadProductDetail() {
   const categoryEl = document.getElementById("product-category");
   const addBtn = document.getElementById("add-to-cart-btn");
 
-  if (imageEl) imageEl.src = product.image_url;
+  if (imageEl) {
+    const media = artwork(product.image_url, product.name);
+    imageEl.replaceWith(media);
+    if (media.tagName === "SPAN")
+      media.after("Category illustration · Actual model may vary");
+    document.getElementById("quantity").max = product.stock_quantity;
+  }
   if (nameEl) nameEl.textContent = product.name;
   if (priceEl)
     priceEl.textContent = `Rs.${parseFloat(product.price).toLocaleString()}/-`;
@@ -652,14 +489,12 @@ async function loadProductDetail() {
   if (addBtn) {
     addBtn.disabled = product.stock_quantity < 1;
     addBtn.onclick = () => {
-      const qty = parseInt(document.getElementById("quantity")?.value || 1);
-      for (let i = 0; i < qty; i++) {
-        addToCart(product.id, product.name, product.price, product.image_url);
-      }
+      const qty = Number(document.getElementById("quantity")?.value);
+
+      addToCart(product.id, qty);
     };
   }
 }
-
 // Load Cart Page
 function loadCartPage() {
   updateCartPageUI();
@@ -688,9 +523,9 @@ function updateCartPageUI() {
 
     html += `
             <div class="cart-item">
-                <img src="${item.image || "https://via.placeholder.com/100"}" alt="${item.name}">
+                <div class="thumb"></div>
                 <div class="cart-item-info">
-                    <h3>${item.name}</h3>
+                    <h3>${escapeHtml(item.name)}</h3>
                     <p class="price">Rs.${item.price.toLocaleString()}/-</p>
                 </div>
                 <div class="quantity-control">
@@ -699,81 +534,26 @@ function updateCartPageUI() {
                     <button onclick="updateCartQuantity('${item.id}', ${item.quantity + 1})">+</button>
                 </div>
                 <p class="item-total" style="font-size: 1.6rem; font-weight: bold; min-width: 15rem; text-align: right;">Rs.${itemTotal.toLocaleString()}/-</p>
-                <button onclick="removeFromCart('${item.id}')" class="btn btn-danger" style="padding: 0.5rem 1rem;"><i class="fa fa-trash"></i></button>
+                <button aria-label="Remove from cart" onclick="removeFromCart('${item.id}')" class="btn btn-danger" style="padding: 0.5rem 1rem;"><i class="fa fa-trash"></i></button>
             </div>
         `;
   });
 
   container.innerHTML = html;
 
-  if (summaryItems) summaryItems.textContent = cart.length;
+  container
+    .querySelectorAll(".thumb")
+    .forEach((node, i) => node.append(artwork(cart[i].image, cart[i].name)));
+  if (summaryItems)
+    summaryItems.textContent = cart.reduce((n, row) => n + row.quantity, 0);
   if (summaryTotal)
     summaryTotal.textContent = `Rs.${subtotal.toLocaleString()}/-`;
 
-  // Setup checkout button
+  document.getElementById("cart-summary-container")?.classList.remove("hidden");
   const checkoutBtn = document.getElementById("checkout-btn");
   if (checkoutBtn) {
     checkoutBtn.onclick = handleCheckout;
   }
-}
-
-async function handleCheckout() {
-  if (!currentUser) {
-    showAlert("Please login to checkout", "warning");
-    window.location.href = "index.html";
-    return;
-  }
-
-  if (cart.length === 0) {
-    showAlert("Your cart is empty", "warning");
-    return;
-  }
-
-  const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
-
-  // Create order
-  const { data: order, error: orderError } = await supabase
-    .from("orders")
-    .insert([
-      {
-        user_id: currentUser.id,
-        total_amount: total,
-        status: "pending",
-      },
-    ])
-    .select()
-    .single();
-
-  if (orderError) {
-    showAlert("Error creating order: " + orderError.message, "error");
-    return;
-  }
-
-  // Add order items
-  const orderItems = cart.map((item) => ({
-    order_id: order.id,
-    product_id: item.id,
-    product_name: item.name,
-    quantity: item.quantity,
-    unit_price: item.price,
-  }));
-
-  const { error: itemsError } = await supabase
-    .from("order_items")
-    .insert(orderItems);
-
-  if (itemsError) {
-    showAlert("Error adding order items", "error");
-    return;
-  }
-
-  // Clear cart
-  await supabase.from("cart_items").delete().eq("user_id", currentUser.id);
-  cart = [];
-  localStorage.removeItem("cart");
-
-  showAlert("Order placed successfully!", "success");
-  window.location.href = `orders.html`;
 }
 
 // Load FAQs
@@ -793,10 +573,10 @@ async function loadFAQs() {
     html += `
             <div class="faq-item">
                 <div class="faq-question" onclick="toggleFAQ(${index})">
-                    <span>${faq.question}</span>
+                    <span>${escapeHtml(faq.question)}</span>
                     <i class="fa fa-chevron-down"></i>
                 </div>
-                <div class="faq-answer">${faq.answer}</div>
+                <div class="faq-answer">${escapeHtml(faq.answer)}</div>
             </div>
         `;
   });
@@ -824,7 +604,7 @@ async function loadDashboard() {
   const addressEl = document.getElementById("user-address");
 
   if (nameEl) nameEl.value = currentUser.profile?.full_name || "";
-  if (emailEl) emailEl.textContent = currentUser.email;
+  if (emailEl) emailEl.value = currentUser.email;
   if (phoneEl) phoneEl.value = currentUser.profile?.phone || "";
   if (addressEl) addressEl.value = currentUser.profile?.address || "";
 
@@ -898,7 +678,7 @@ async function loadOrders() {
                       .map(
                         (item) => `
                         <div style="display: flex; justify-content: space-between; padding: .5rem 0; font-size: 1.4rem;">
-                            <span>${item.product_name} x ${item.quantity}</span>
+                            <span>${escapeHtml(item.product_name)} x ${item.quantity}</span>
                             <span>Rs.${(item.unit_price * item.quantity).toLocaleString()}/-</span>
                         </div>
                     `,
@@ -907,7 +687,7 @@ async function loadOrders() {
                 </div>
                 <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #ddd; padding-top: 1rem;">
                     <strong style="font-size: 1.6rem;">Total: Rs.${parseFloat(order.total_amount).toLocaleString()}/-</strong>
-                    ${order.tracking_number ? `<p style="font-size: 1.4rem;">Tracking: ${order.tracking_number}</p>` : ""}
+                    ${order.tracking_number ? `<p style="font-size: 1.4rem;">Tracking: ${escapeHtml(order.tracking_number)}</p>` : ""}
                 </div>
             </div>
         `;
@@ -966,256 +746,6 @@ function setupContactForm() {
   }
 }
 
-// Admin Functions
-async function loadAdminContent() {
-  if (!currentUser?.profile?.is_admin) {
-    window.location.href = "index.html";
-    return;
-  }
-
-  const path = window.location.pathname;
-
-  if (path.includes("admin-products")) {
-    loadAdminProducts();
-  } else if (path.includes("admin-users")) {
-    loadAdminUsers();
-  } else if (path.includes("admin-orders")) {
-    loadAdminOrders();
-  } else if (path.includes("admin-faqs")) {
-    loadAdminFAQs();
-  } else if (path.includes("admin-dashboard")) {
-    loadAdminDashboard();
-  }
-}
-
-async function loadAdminDashboard() {
-  // Load dashboard stats
-  const { count: productCount } = await supabase
-    .from("products")
-    .select("*", { count: "exact", head: true });
-  const { count: userCount } = await supabase
-    .from("user_profiles")
-    .select("*", { count: "exact", head: true });
-  const { count: orderCount } = await supabase
-    .from("orders")
-    .select("*", { count: "exact", head: true });
-
-  const productStat = document.getElementById("stat-products");
-  const userStat = document.getElementById("stat-users");
-  const orderStat = document.getElementById("stat-orders");
-
-  if (productStat) productStat.textContent = productCount || 0;
-  if (userStat) userStat.textContent = userCount || 0;
-  if (orderStat) orderStat.textContent = orderCount || 0;
-}
-
-async function loadAdminProducts() {
-  const container = document.getElementById("admin-products-table");
-  if (!container) return;
-
-  const { data, error } = await supabase
-    .from("products")
-    .select("*, categories(name)");
-
-  if (error) {
-    showAlert("Could not load products: " + error.message, "error");
-    return;
-  }
-
-  let html = `
-        <button class="btn btn-primary" onclick="showProductModal()" style="margin-bottom: 2rem;">Add New Product</button>
-        <div class="table-container">
-            <table class="table">
-                <thead>
-                    <tr>
-                        <th>Name</th>
-                        <th>Category</th>
-                        <th>Price</th>
-                        <th>Stock</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-    `;
-
-  data.forEach((product) => {
-    html += `
-            <tr>
-                <td>${escapeHtml(product.name)}</td>
-                <td>${product.categories?.name || "N/A"}</td>
-                <td>Rs.${parseFloat(product.price).toLocaleString()}</td>
-                <td>${product.stock_quantity}</td>
-                <td>
-                    <div class="admin-table-actions">
-                        <button class="btn btn-primary" onclick="editProduct('${product.id}')">Edit</button>
-                        <button class="btn btn-danger" onclick="deleteProduct('${product.id}')">Delete</button>
-                    </div>
-                </td>
-            </tr>
-        `;
-  });
-
-  html += "</tbody></table></div>";
-  container.innerHTML = html;
-}
-
-async function loadAdminUsers() {
-  const container = document.getElementById("admin-users-table");
-  if (!container) return;
-
-  const { data, error } = await supabase.from("user_profiles").select("*");
-  if (error) return;
-
-  let html = `
-        <div class="table-container">
-            <table class="table">
-                <thead>
-                    <tr>
-                        <th>Name</th>
-                        <th>Phone</th>
-                        <th>Address</th>
-                        <th>Admin</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-    `;
-
-  data.forEach((user) => {
-    html += `
-            <tr>
-                <td>${user.full_name || "N/A"}</td>
-                <td>${user.phone || "N/A"}</td>
-                <td>${user.address || "N/A"}</td>
-                <td>${user.is_admin ? "Yes" : "No"}</td>
-                <td>
-                    <div class="admin-table-actions">
-                        <button class="btn btn-primary" onclick="toggleAdmin('${user.id}', ${!user.is_admin})">${user.is_admin ? "Remove Admin" : "Make Admin"}</button>
-                    </div>
-                </td>
-            </tr>
-        `;
-  });
-
-  html += "</tbody></table></div>";
-  container.innerHTML = html;
-}
-
-async function loadAdminOrders() {
-  const container = document.getElementById("admin-orders-table");
-  if (!container) return;
-
-  const { data, error } = await supabase
-    .from("orders")
-    .select("*, user_profiles(full_name)")
-    .order("created_at", { ascending: false });
-
-  if (error) return;
-
-  let html = `
-        <div class="table-container">
-            <table class="table">
-                <thead>
-                    <tr>
-                        <th>Order ID</th>
-                        <th>Customer</th>
-                        <th>Total</th>
-                        <th>Status</th>
-                        <th>Date</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-    `;
-
-  data.forEach((order) => {
-    const statusClass = `status-${order.status}`;
-    html += `
-            <tr>
-                <td>${order.id.substring(0, 8).toUpperCase()}</td>
-                <td>${order.user_profiles?.full_name || "N/A"}</td>
-                <td>Rs.${parseFloat(order.total_amount).toLocaleString()}</td>
-                <td><span class="status-badge ${statusClass}">${order.status}</span></td>
-                <td>${new Date(order.created_at).toLocaleDateString()}</td>
-                <td>
-                    <div class="admin-table-actions">
-                        <select onchange="updateOrderStatus('${order.id}', this.value)" style="padding: 0.5rem; font-size: 1.3rem;">
-                            <option value="pending" ${order.status === "pending" ? "selected" : ""}>Pending</option>
-                            <option value="processing" ${order.status === "processing" ? "selected" : ""}>Processing</option>
-                            <option value="shipped" ${order.status === "shipped" ? "selected" : ""}>Shipped</option>
-                            <option value="delivered" ${order.status === "delivered" ? "selected" : ""}>Delivered</option>
-                            <option value="cancelled" ${order.status === "cancelled" ? "selected" : ""}>Cancelled</option>
-                        </select>
-                    </div>
-                </td>
-            </tr>
-        `;
-  });
-
-  html += "</tbody></table></div>";
-  container.innerHTML = html;
-}
-
-async function loadAdminFAQs() {
-  const container = document.getElementById("admin-faqs-container");
-  if (!container) return;
-
-  const { data, error } = await supabase
-    .from("faqs")
-    .select("*")
-    .order("sort_order");
-  if (error) return;
-
-  let html =
-    '<button class="btn btn-primary" onclick="showFAQModal()" style="margin-bottom: 2rem;">Add New FAQ</button>';
-
-  data.forEach((faq) => {
-    html += `
-            <div style="background: #f9f9f9; padding: 1.5rem; border-radius: .5rem; margin-bottom: 1rem;">
-                <h4 style="font-size: 1.6rem; margin-bottom: 1rem;">${faq.question}</h4>
-                <p style="font-size: 1.4rem; color: var(--light-color); margin-bottom: 1rem;">${faq.answer}</p>
-                <div class="admin-table-actions">
-                    <button class="btn btn-primary" onclick="editFAQ('${faq.id}')">Edit</button>
-                    <button class="btn btn-danger" onclick="deleteFAQ('${faq.id}')">Delete</button>
-                </div>
-            </div>
-        `;
-  });
-
-  container.innerHTML = html;
-}
-
-// Admin Actions
-async function updateOrderStatus(orderId, status) {
-  const { error } = await supabase
-    .from("orders")
-    .update({
-      status,
-      tracking_number: status === "shipped" ? `BH${Date.now()}` : null,
-    })
-    .eq("id", orderId);
-
-  if (error) {
-    showAlert("Error updating order", "error");
-  } else {
-    showAlert("Order status updated", "success");
-  }
-}
-
-async function toggleAdmin(userId, isAdmin) {
-  const { error } = await supabase
-    .from("user_profiles")
-    .update({ is_admin: isAdmin })
-    .eq("id", userId);
-
-  if (error) {
-    showAlert("Error updating user", "error");
-  } else {
-    showAlert("User role updated", "success");
-    loadAdminUsers();
-  }
-}
-
 async function deleteProduct(productId) {
   if (!confirm("Are you sure you want to delete this product?")) return;
 
@@ -1230,19 +760,6 @@ async function deleteProduct(productId) {
   } else {
     showAlert("Product deleted", "success");
     loadAdminProducts();
-  }
-}
-
-async function deleteFAQ(faqId) {
-  if (!confirm("Are you sure you want to delete this FAQ?")) return;
-
-  const { error } = await supabase.from("faqs").delete().eq("id", faqId);
-
-  if (error) {
-    showAlert("Error deleting FAQ", "error");
-  } else {
-    showAlert("FAQ deleted", "success");
-    loadAdminFAQs();
   }
 }
 
@@ -1414,64 +931,6 @@ function editProduct(productId) {
   showProductModal(productId);
 }
 
-function showFAQModal(faqId = null) {
-  const modal = document.createElement("div");
-  modal.className = "modal-overlay active";
-  modal.innerHTML = `
-        <div class="modal">
-            <span class="modal-close" onclick="this.closest('.modal-overlay').remove()">&times;</span>
-            <h2>${faqId ? "Edit FAQ" : "Add New FAQ"}</h2>
-            <form id="faq-form">
-                <div class="form-group">
-                    <label>Question</label>
-                    <input type="text" id="faq-question" required>
-                </div>
-                <div class="form-group">
-                    <label>Answer</label>
-                    <textarea id="faq-answer" rows="4" required></textarea>
-                </div>
-                <button type="submit" class="btn btn-primary">${faqId ? "Update" : "Add"} FAQ</button>
-            </form>
-        </div>
-    `;
-
-  document.body.appendChild(modal);
-
-  document.getElementById("faq-form").onsubmit = async (e) => {
-    e.preventDefault();
-
-    const faqData = {
-      question: document.getElementById("faq-question").value,
-      answer: document.getElementById("faq-answer").value,
-    };
-
-    if (faqId) {
-      await supabase.from("faqs").update(faqData).eq("id", faqId);
-    } else {
-      await supabase.from("faqs").insert([faqData]);
-    }
-
-    modal.remove();
-    showAlert("FAQ saved successfully", "success");
-    loadAdminFAQs();
-  };
-}
-
-function editFAQ(faqId) {
-  showFAQModal(faqId);
-  supabase
-    .from("faqs")
-    .select("*")
-    .eq("id", faqId)
-    .single()
-    .then(({ data }) => {
-      if (data) {
-        document.getElementById("faq-question").value = data.question;
-        document.getElementById("faq-answer").value = data.answer;
-      }
-    });
-}
-
 // Validation Functions
 function validateEmail(email) {
   const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -1484,16 +943,16 @@ function validatePhone(phone) {
 }
 
 // Alert Function
+// Escape text before putting it into innerHTML / attribute values
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
 function showAlert(message, type = "success") {
-  // Escape text before putting it into innerHTML / attribute values
-  function escapeHtml(value) {
-    return String(value ?? "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#39;");
-  }
   const alertDiv = document.createElement("div");
   alertDiv.className = `alert alert-${type}`;
   alertDiv.textContent = message;
@@ -1518,8 +977,12 @@ window.toggleFAQ = toggleFAQ;
 window.editProduct = editProduct;
 window.deleteProduct = deleteProduct;
 window.showProductModal = showProductModal;
-window.editFAQ = editFAQ;
-window.deleteFAQ = deleteFAQ;
-window.showFAQModal = showFAQModal;
-window.updateOrderStatus = updateOrderStatus;
-window.toggleAdmin = toggleAdmin;
+
+Object.assign(window, {
+  showAlert,
+  escapeHtml,
+  handleLogout,
+  showProductModal,
+  deleteProduct,
+  editProduct,
+});
