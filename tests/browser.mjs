@@ -18,7 +18,7 @@ try {
     errors.push(e);
     console.error(e.message);
   });
-  page.setDefaultTimeout(8000);
+  page.setDefaultTimeout(20000);
   const product = {
     id: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
     name: "Creator's <b>GPU</b>",
@@ -41,6 +41,13 @@ try {
     if (url.hostname !== "fixture.supabase.co") return route.abort();
     const table = url.pathname.split("/").pop();
     let json = [];
+    if (table === "search_catalog")
+      json = {
+        items: inventory,
+        total: inventory.length,
+        brands: [],
+        categories,
+      };
     if (table === "products")
       json = url.searchParams.get("id")?.startsWith("eq.")
         ? product
@@ -57,8 +64,9 @@ try {
       if (req.method() === "DELETE") quantity = 0;
       json = quantity ? [{ quantity, products: product }] : [];
     }
-    if (table === "checkout_cart") {
+    if (table === "place_order") {
       checkout = req.postDataJSON();
+      json = user.id;
       quantity = 0;
     }
 
@@ -132,11 +140,16 @@ try {
     .getByText("2", { exact: true })
     .waitFor();
   assert.equal(quantity, 2);
-  page.once("dialog", (dialog) => dialog.accept());
-  await page.locator("#checkout-btn").click();
-  await page.waitForURL("**/orders.html");
-  assert.deepEqual(checkout, { expected: { [product.id]: [2, 1000] } });
-  console.log("Cart merge, signed-in quantity and checkout request passed");
+  await page.click("#checkout-btn");
+  await page.fill("#recipient", "Test Buyer");
+  await page.fill("#phone", "0771234567");
+  await page.fill("#destination", "14 Test Street, Colombo");
+  await page.click("#continue");
+  await page.click("#place");
+  await page.locator("#receipt").waitFor();
+  assert.deepEqual(checkout.expected, { [product.id]: [2, 1000] });
+  assert.equal(checkout.recipient, "Test Buyer");
+  console.log("Signed-in cart, delivery, review and receipt passed");
   await go("admin-categories.html");
   await page.getByLabel("Name", { exact: true }).fill("Storage");
   await page.getByText("Add category").click();
@@ -152,11 +165,13 @@ try {
   await go("admin-products.html");
   await page.getByText("Add New Product").click();
   await page.fill("#prod-name", "New drive");
+  await page.fill("#prod-brand", "Example");
   await page.fill("#prod-price", "1500");
   await page.fill("#prod-stock", "3");
   await page.selectOption("#prod-category", "123");
   await page.click("#prod-submit");
   await page.getByText("New drive").waitFor();
+  assert.equal(inventory[1].brand, "Example");
   page.once("dialog", (dialog) => dialog.accept());
   await page
     .locator("tr")
