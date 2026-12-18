@@ -1,8 +1,24 @@
-# ByteHub | Phase 6
+# ByteHub | Phase 7
 
 ByteHub is a PC hardware storefront with a responsive Vite frontend, React and TypeScript account pages, and Supabase Auth and PostgreSQL. The storefront includes a category shelf, featured products, search, sorting and stock filters. The administration pages manage products, categories, orders, users and FAQs.
 
-## Upgrade from Phase 5
+## Upgrade from Phase 6
+
+Apply the Phase 7 patch to your existing project. Run the entire file `supabase/migrations/006_admin.sql` once after migrations 001–005 in the same Supabase project. The migration adds a reorder point to each product and starts logging quantity and threshold changes. It leaves current stock and orders unchanged. No additional environment variables or dependencies are needed.
+
+### Store operations
+
+Sign in as an administrator and open `/admin.html`. Choose 7, 30 or 90 calendar days including today in Asia/Colombo. The selector controls the delivered total, average, daily chart and top products. Open Daily values for exact amounts. Delivered sales use the most recent status timestamp and fall back to the creation timestamp for older records. Top products use the item prices and quantities recorded at purchase. Delivery alone does not confirm cash collection. Pending orders, inventory and account counts reflect the current store regardless of the selected sales period.
+
+Open Inventory or select a stock alert. Search by product or category and filter stock levels. Each product starts with a reorder point of five. Positive quantities at or below that point are low. Zero is always out of stock. A point of zero disables the low-stock warning for positive quantities. Alerts update when you load or refresh the page and after edits. No external notifications are sent.
+
+Select a product to enter the new total quantity and reorder point. The dialog shows the five latest changes since installation, including checkout and cancellation adjustments. If another action changes the count while you edit, close the dialog and refresh before trying again. Administrators can read the history but cannot write it directly via the client. Product specifications, pricing and category edits remain in Products.
+
+### Verify in staging
+
+Check an empty sales period, then use a test order to confirm that the delivered amount appears only after delivery. Set a test item to its reorder point, then to zero. Confirm it moves between the two alerts and appears in history. Restore the original count. Verify a regular customer cannot open the dashboard. The local browser test uses simulated API responses backed by a disposable PostgreSQL database.
+
+## Previous upgrade from Phase 5 to Phase 6
 
 Run `supabase/migrations/005_builder.sql` in the same Supabase project after migrations 001 through 004. Deploy the updated storefront and product editor together. Open `/builder.html` or choose PC Builder in the store navigation. No new packages or environment variables are needed.
 
@@ -83,6 +99,7 @@ npm run test:store
 node tests/accounts.mjs
 node tests/checkout.mjs
 node tests/builder.mjs
+node tests/admin.mjs
 npm run build
 ```
 
@@ -90,7 +107,7 @@ Database tests run against an isolated PGlite instance. Playwright tests use sim
 
 ## New installations only
 
-**Fresh test project** — Create a separate, empty Supabase project. In its SQL Editor, run `supabase/migrations/001_foundation.sql` once, then run `supabase/migrations/002_accounts.sql` once before creating users. Configure the email redirects described above. Then run `supabase/catalog.sql` once for the optional 36-product sample catalog. Run `supabase/migrations/003_catalog.sql` after the optional seed, then run `supabase/migrations/004_checkout.sql` and `supabase/migrations/005_builder.sql` in order. The foundation migration creates the account trigger. It does not backfill existing accounts.
+**Fresh test project** — Create a separate, empty Supabase project. In its SQL Editor, run `supabase/migrations/001_foundation.sql` once, then run `supabase/migrations/002_accounts.sql` once before creating users. Configure the email redirects described above. Then run `supabase/catalog.sql` once for the optional 36-product sample catalog. Run `supabase/migrations/003_catalog.sql` after the optional seed, then run `supabase/migrations/004_checkout.sql`, `supabase/migrations/005_builder.sql` and `supabase/migrations/006_admin.sql` in order. The foundation migration creates the account trigger. It does not backfill existing accounts.
 
 ## Run against the fresh project
 
