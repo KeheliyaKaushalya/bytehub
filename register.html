@@ -1,61 +1,19 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Register - ByteHub</title>
-    <link rel="stylesheet" type="text/css" href="css/style.css">
-    <link rel="icon" href="/byte.svg">
-<link rel="stylesheet" href="/css/store.css">
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="referrer" content="no-referrer">
+ <title>Create account · ByteHub</title>
+ <link rel="icon" href="/byte.svg">
+ <link rel="stylesheet" href="/css/style.css">
+ <link rel="stylesheet" href="/css/store.css">
+ <link rel="stylesheet" href="/css/account.css">
 </head>
 <body class="store">
-<header id="mast"></header>
-
-
-    <!-- Registration Form -->
-    <section style="padding-top: 4rem; padding-bottom: 5rem;">
-        <div class="form-container">
-            <h2>Create Your Account</h2>
-            <form id="registration-form">
-                <div class="form-group">
-                    <label for="reg-name">Full Name *</label>
-                    <input type="text" id="reg-name" placeholder="Enter your full name" required minlength="2">
-                    <p class="error" id="name-error"></p>
-                </div>
-                <div class="form-group">
-                    <label for="reg-email">Email Address *</label>
-                    <input type="email" id="reg-email" placeholder="Enter your email" required>
-                    <p class="error" id="email-error"></p>
-                </div>
-                <div class="form-group">
-                    <label for="reg-password">Password *</label>
-                    <input type="password" id="reg-password" placeholder="Enter password (min 6 characters)" required minlength="6">
-                    <p class="error" id="password-error"></p>
-                </div>
-                <div class="form-group">
-                    <label for="reg-confirm-password">Confirm Password *</label>
-                    <input type="password" id="reg-confirm-password" placeholder="Confirm your password" required>
-                    <p class="error" id="confirm-error"></p>
-                </div>
-                <div class="form-group">
-                    <label for="reg-phone">Phone Number</label>
-                    <input type="tel" id="reg-phone" placeholder="Enter your phone number">
-                </div>
-                <div class="form-group">
-                    <label for="reg-address">Address</label>
-                    <textarea id="reg-address" placeholder="Enter your address" rows="3"></textarea>
-                </div>
-                <button type="submit" class="btn btn-primary" style="width: 100%;">Register Now</button>
-            </form>
-            <p style="text-align: center; margin-top: 2rem; font-size: 1.5rem;">
-                Already have an account? <a href="index.html" style="color: var(--green);">Login Here</a>
-            </p>
-        </div>
-    </section>
-
-    <!--Footer Section-->
-    
-<footer id="foot"></footer>
-<script type="module" src="/js/script.js"></script>
+ <header id="mast"></header>
+ <main id="member" class="wrap" data-page="register"><p role="status">Loading…</p></main>
+ <footer id="foot"></footer>
+ <script type="module" src="/js/auth.tsx"></script>
 </body>
 </html>
