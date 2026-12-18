@@ -1,8 +1,26 @@
-# ByteHub | Phase 5
+# ByteHub | Phase 6
 
 ByteHub is a PC hardware storefront with a responsive Vite frontend, React and TypeScript account pages, and Supabase Auth and PostgreSQL. The storefront includes a category shelf, featured products, search, sorting and stock filters. The administration pages manage products, categories, orders, users and FAQs.
 
-## Upgrade from Phase 4
+## Upgrade from Phase 5
+
+Run `supabase/migrations/005_builder.sql` in the same Supabase project after migrations 001 through 004. Deploy the updated storefront and product editor together. Open `/builder.html` or choose PC Builder in the store navigation. No new packages or environment variables are needed.
+
+### Configure components
+
+In Admin > Products, edit a product and select its PC builder component type. Products are excluded by default. This assignment is independent of category names. The migration assigns up to 24 examples by original ID, category and name. It leaves custom products, prices and inventory alone. Review the sample specifications before using them for sales.
+
+Use matching labels for sockets, board sizes, drive interfaces and memory generations. For example, enter AM5 for a processor socket and AM4, AM5 for a cooler with both mounts. Use millimetres for GPU length and case clearance. Enter the GPU manufacturer's recommended system power supply rating in watts, not the GPU's power draw. Leave uncertain fields empty. When changing the model on an existing listing, review all its specifications.
+
+### Build and purchase
+
+The progress indicator tracks seven core parts for a desktop with a dedicated graphics card. A separate cooler is optional in the picker. Confirm a cooler is provided before assembly. Select a part to advance, choose its row to change it or remove it with the cross. On narrow screens swipe across the component list. The selection persists in local browser storage across visits and sign-ins on this device. Start over clears the selection without changing the cart.
+
+The builder compares available specifications. Known conflicts prevent selection. Missing values generate reminders and allow purchase. These checks cannot guarantee full compatibility. Verify CPU support lists, BIOS versions, power requirements, connector counts, mounting kits, RAM clearance, storage slots and cooling before ordering.
+
+Customers may add partial selections. Each addition increases the cart by one of each selected item. Signed-in carts use a single database transaction. Guest carts use local storage. Adding to the cart does not reserve stock. Checkout revalidates stock and prices. The cart contains separate products and does not enforce builder rules after editing.
+
+## Previous upgrade from Phase 4 to Phase 5
 
 Apply the Phase 5 patch to the existing repository. Run the full contents of `supabase/migrations/004_checkout.sql` once in the same project's SQL Editor after migrations 001–003. The script preserves existing orders. It makes the old checkout function internal, so deploy the updated storefront with the migration. Earlier clients cannot place orders after the change. No new credentials or packages are required.
 
@@ -64,6 +82,7 @@ npm run test:browser
 npm run test:store
 node tests/accounts.mjs
 node tests/checkout.mjs
+node tests/builder.mjs
 npm run build
 ```
 
@@ -71,7 +90,7 @@ Database tests run against an isolated PGlite instance. Playwright tests use sim
 
 ## New installations only
 
-**Fresh test project** — Create a separate, empty Supabase project. In its SQL Editor, run `supabase/migrations/001_foundation.sql` once, then run `supabase/migrations/002_accounts.sql` once before creating users. Configure the email redirects described above. Then run `supabase/catalog.sql` once for the optional 36-product sample catalog. Run `supabase/migrations/003_catalog.sql` after the optional seed, then run `supabase/migrations/004_checkout.sql` once. The foundation migration creates the account trigger. It does not backfill existing accounts.
+**Fresh test project** — Create a separate, empty Supabase project. In its SQL Editor, run `supabase/migrations/001_foundation.sql` once, then run `supabase/migrations/002_accounts.sql` once before creating users. Configure the email redirects described above. Then run `supabase/catalog.sql` once for the optional 36-product sample catalog. Run `supabase/migrations/003_catalog.sql` after the optional seed, then run `supabase/migrations/004_checkout.sql` and `supabase/migrations/005_builder.sql` in order. The foundation migration creates the account trigger. It does not backfill existing accounts.
 
 ## Run against the fresh project
 
