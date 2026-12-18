@@ -1,0 +1,240 @@
+.primary,
+.primary:hover:enabled {
+  background: #6745ea;
+  color: white;
+  border: 0;
+}
+.primary:hover:enabled {
+  background: #4f32bd;
+}
+#list table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  text-align: left;
+  margin: 20px 0;
+}
+#list td,
+#list th {
+  padding: 11px 6px;
+  border-bottom: 1px solid var(--edge);
+}
+#list th {
+  font-weight: 400;
+  color: var(--muted);
+}
+#list td:nth-child(3),
+#list td:nth-child(4) {
+  white-space: nowrap;
+}
+.identity {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+.identity a {
+  color: inherit;
+}
+.identity small {
+  display: block;
+  margin-top: 4px;
+}
+.identity img,
+.identity .hardware {
+  width: 56px;
+  flex: none;
+  aspect-ratio: 1.125;
+  object-fit: contain;
+  border-radius: 9px;
+  background-color: #ecebfa;
+}
+.hardware {
+  display: block;
+  aspect-ratio: 1.125;
+  background-image: url(/image/components.png);
+  background-size: 400% 300%;
+}
+#list .actions {
+  justify-content: start;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+#records button {
+  padding: 7px 9px;
+  font-size: 12px;
+}
+#records button:last-child {
+  color: #ac204b;
+}
+#fields {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.columns {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 18px;
+}
+.columns > div {
+  min-width: 0;
+}
+.columns article {
+  margin-bottom: 18px;
+}
+.columns label,
+.columns #part-fields input,
+.columns #part-fields select {
+  display: block;
+  margin: 12px 0 0;
+  font-size: 13px;
+}
+.columns label > input,
+.columns label > select,
+.columns textarea,
+.columns #part-fields :is(input, select) {
+  width: 100%;
+  display: block;
+  margin: 5px 0 0;
+  padding: 10px;
+  font: inherit;
+  color: inherit;
+  border: 1px solid #d7d4e9;
+  border-radius: 9px;
+}
+.columns textarea {
+  resize: vertical;
+}
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 14px;
+}
+.pair .check {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.columns label.check input {
+  width: 17px;
+  accent-color: var(--purple);
+  margin: 0;
+}
+#specs > div {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr auto;
+  gap: 6px;
+  margin-top: 9px;
+}
+#specs input {
+  padding: 8px;
+}
+#photos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+}
+#photos > div {
+  border-radius: 10px;
+  background: #e8e7f9;
+  padding: 5px;
+}
+#photos > div > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+}
+#photos button {
+  border: none;
+  background: none;
+  color: #4933ae;
+  padding: 5px;
+  font-size: 12px;
+}
+#photos img,
+#photos .hardware {
+  width: 100%;
+  aspect-ratio: 1.125;
+  object-fit: contain;
+  border-radius: 8px;
+}
+.columns .upload {
+  border: 1px dashed #a196d3;
+  border-radius: 12px;
+  background: #f0edff;
+  padding: 14px;
+  margin: 12px 0;
+}
+.upload input {
+  border: 0 !important;
+  padding: 5px 0 !important;
+  font-size: 12px !important;
+}
+#address {
+  flex: 1;
+}
+.controls {
+  background: #fafaff;
+  border: 1px solid var(--edge);
+  padding: 12px 16px;
+  border-radius: 14px;
+  position: static;
+  bottom: 8px;
+  box-shadow: 0 3px 20px #19124714;
+}
+#error,
+#mediaError {
+  color: #a32049;
+  font-size: 14px;
+}
+@media (max-width: 1120px) {
+  .columns {
+    grid-template-columns: 100%;
+  }
+}
+@media (max-width: 850px) {
+  #list table,
+  #list tbody,
+  #list td {
+    display: block;
+  }
+  #list thead {
+    display: none;
+  }
+  #list tr {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--edge);
+    align-items: center;
+  }
+  #list td {
+    padding: 0;
+    border: none;
+  }
+  #list td:first-child,
+  #list td:last-child {
+    width: 100%;
+  }
+  #list .line {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 540px) {
+  .pair {
+    grid-template-columns: 100%;
+  }
+  #photos {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .controls {
+    position: static;
+  }
+  .actions button {
+    white-space: nowrap;
+  }
+}
