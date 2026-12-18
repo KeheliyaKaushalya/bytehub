@@ -1,4 +1,4 @@
-import { editSpecs } from "./parts";
+import { showDetails } from "./details";
 import { updatePurchase } from "./checkout";
 import { supabase } from "./client";
 import { mountShop, home, catalog, artwork } from "./store";
@@ -450,7 +450,6 @@ async function loadProductDetail() {
   }
   document.title = `${product.name} - ByteHub`;
 
-  const imageEl = document.getElementById("product-image");
   const nameEl = document.getElementById("product-name");
   const priceEl = document.getElementById("product-price");
   const descEl = document.getElementById("product-description");
@@ -458,13 +457,8 @@ async function loadProductDetail() {
   const categoryEl = document.getElementById("product-category");
   const addBtn = document.getElementById("add-to-cart-btn");
 
-  if (imageEl) {
-    const media = artwork(product.image_url, product.name);
-    imageEl.replaceWith(media);
-    if (media.tagName === "SPAN")
-      media.after("Category illustration · Actual model may vary");
-    document.getElementById("quantity").max = product.stock_quantity;
-  }
+  showDetails(product, artwork);
+  document.getElementById("quantity").max = product.stock_quantity;
   if (nameEl) nameEl.textContent = product.name;
   if (priceEl)
     priceEl.textContent = `Rs.${parseFloat(product.price).toLocaleString()}/-`;
@@ -482,7 +476,8 @@ async function loadProductDetail() {
     addBtn.onclick = () => {
       const qty = Number(document.getElementById("quantity")?.value);
 
-      addToCart(product.id, qty);
+      if (document.getElementById("quantity").reportValidity() && qty > 0)
+        addToCart(product.id, qty);
     };
   }
 }
@@ -622,220 +617,6 @@ function setupContactForm() {
   }
 }
 
-async function deleteProduct(productId) {
-  if (!confirm("Are you sure you want to delete this product?")) return;
-
-  const { error } = await supabase
-    .from("products")
-    .delete()
-    .eq("id", productId);
-
-  if (error) {
-    console.error(error);
-    showAlert("Could not delete product: " + error.message, "error");
-  } else {
-    showAlert("Product deleted", "success");
-    loadAdminProducts();
-  }
-}
-
-// Modal Functions
-function showProductModal(productId = null) {
-  const isEdit = Boolean(productId);
-
-  const modal = document.createElement("div");
-  modal.className = "modal-overlay active";
-  modal.innerHTML = `
-        <div class="modal">
-            <span class="modal-close" onclick="this.closest('.modal-overlay').remove()">&times;</span>
-            <h2>${isEdit ? "Edit Product" : "Add New Product"}</h2>
-            <form id="product-form">
-                <div class="form-group">
-                    <label>Product Name</label>
-                    <input type="text" id="prod-name" required>
-                </div>
-                <div class="form-group">
-                    <label for="prod-brand">Brand (optional)</label>
-                    <input type="text" id="prod-brand" maxlength="60" placeholder="e.g. Corsair">
-                </div>
-                <div class="form-group">
-                    <label>Description</label>
-                    <textarea id="prod-desc" rows="3"></textarea>
-                </div>
-                <div class="form-group">
-                    <label>Price (Rs.)</label>
-                    <input type="number" id="prod-price" required step="0.01" min="0">
-                </div>
-                <div class="form-group">
-                    <label>Image URL</label>
-                    <input type="text" id="prod-image">
-                </div>
-                <div class="form-group">
-                    <label>Stock Quantity</label>
-                    <input type="number" id="prod-stock" required step="1" min="0">
-                </div>
-                <div class="form-group">
-                    <label>Category</label>
-                    <select id="prod-category" required>
-                        <option value="">Select a category</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label>
-                        <input type="checkbox" id="prod-featured"> Featured Product
-                    </label>
-                </div>
-                <div class="form-group" id="part-fields"></div>
-                <button type="submit" id="prod-submit" class="btn btn-primary">${isEdit ? "Update" : "Add"} Product</button>
-            </form>
-        </div>
-    `;
-
-  document.body.appendChild(modal);
-
-  const form = document.getElementById("product-form");
-  const submitBtn = document.getElementById("prod-submit");
-  const submitLabel = submitBtn.textContent;
-  const fields = form.querySelector("#part-fields");
-  let getSpecs = editSpecs(fields);
-  let originalStock;
-  if (isEdit) submitBtn.disabled = true;
-
-  // Load categories first, then (when editing) the product, so the saved
-  // category can be selected in the dropdown.
-  (async () => {
-    const { data: categories, error: catError } = await supabase
-      .from("categories")
-      .select("id, name")
-      .order("name");
-
-    if (catError) {
-      console.error(catError);
-      showAlert("Could not load categories: " + catError.message, "error");
-      return;
-    }
-
-    const select = document.getElementById("prod-category");
-    (categories || []).forEach((cat) => {
-      const option = document.createElement("option");
-      option.value = cat.id;
-      option.textContent = cat.name;
-      select.appendChild(option);
-    });
-
-    if (!isEdit) return;
-
-    const { data: product, error: prodError } = await supabase
-      .from("products")
-      .select("*")
-      .eq("id", productId)
-      .single();
-
-    if (prodError || !product) {
-      console.error(prodError);
-      showAlert("Could not load product details", "error");
-      return;
-    }
-
-    getSpecs = editSpecs(fields, product);
-    originalStock = product.stock_quantity;
-    submitBtn.disabled = false;
-    document.getElementById("prod-name").value = product.name || "";
-    document.getElementById("prod-brand").value = product.brand || "";
-    document.getElementById("prod-desc").value = product.description || "";
-    document.getElementById("prod-price").value = product.price;
-    document.getElementById("prod-image").value = product.image_url || "";
-    document.getElementById("prod-stock").value = product.stock_quantity;
-    document.getElementById("prod-featured").checked = Boolean(
-      product.featured,
-    );
-    if (product.category_id !== null && product.category_id !== undefined) {
-      select.value = String(product.category_id);
-    }
-  })();
-
-  form.onsubmit = async (e) => {
-    e.preventDefault();
-
-    const name = document.getElementById("prod-name").value.trim();
-    const price = parseFloat(document.getElementById("prod-price").value);
-    const stock = parseInt(document.getElementById("prod-stock").value, 10);
-    const categoryId = document.getElementById("prod-category").value;
-
-    if (!name) {
-      showAlert("Product name is required", "error");
-      return;
-    }
-    if (!Number.isFinite(price) || price < 0) {
-      showAlert("Enter a valid price (0 or more)", "error");
-      return;
-    }
-    if (!Number.isInteger(stock) || stock < 0) {
-      showAlert(
-        "Enter a valid stock quantity (a whole number, 0 or more)",
-        "error",
-      );
-      return;
-    }
-    if (!categoryId) {
-      showAlert("Please choose a category", "error");
-      return;
-    }
-
-    const productData = {
-      ...getSpecs(),
-      brand: document.getElementById("prod-brand").value.trim() || null,
-      name: name,
-      description: document.getElementById("prod-desc").value.trim(),
-      price: price,
-      image_url: document.getElementById("prod-image").value.trim(),
-      stock_quantity: stock,
-      category_id: categoryId,
-      featured: document.getElementById("prod-featured").checked,
-    };
-
-    submitBtn.disabled = true;
-    submitBtn.textContent = "Saving...";
-
-    const { error, data: updated } = isEdit
-      ? await supabase
-          .from("products")
-          .update(productData)
-          .eq("id", productId)
-          .eq("stock_quantity", originalStock)
-          .select("id")
-          .maybeSingle()
-      : await supabase.from("products").insert([productData]);
-
-    if (isEdit && !error && !updated) {
-      showAlert(
-        "Stock changed or product removed. Reopen the editor to refresh.",
-        "error",
-      );
-      submitBtn.textContent = "Reopen to refresh";
-      return;
-    }
-    if (error) {
-      console.error(error);
-      showAlert("Could not save product: " + error.message, "error");
-      submitBtn.disabled = false;
-      submitBtn.textContent = submitLabel;
-      return;
-    }
-
-    modal.remove();
-    showAlert(
-      isEdit ? "Product updated successfully" : "Product added successfully",
-      "success",
-    );
-    loadAdminProducts();
-  };
-}
-
-function editProduct(productId) {
-  showProductModal(productId);
-}
-
 // Validation Functions
 function validateEmail(email) {
   const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -879,15 +660,9 @@ window.addToCart = addToCart;
 window.removeFromCart = removeFromCart;
 window.updateCartQuantity = updateCartQuantity;
 window.toggleFAQ = toggleFAQ;
-window.editProduct = editProduct;
-window.deleteProduct = deleteProduct;
-window.showProductModal = showProductModal;
 
 Object.assign(window, {
   showAlert,
   escapeHtml,
   handleLogout,
-  showProductModal,
-  deleteProduct,
-  editProduct,
 });
