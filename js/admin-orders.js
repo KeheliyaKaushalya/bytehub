@@ -53,13 +53,20 @@ async function loadOrders() {
                         <tbody>
             `;
 
+  const next = {
+    pending: ["processing", "cancelled"],
+    processing: ["shipped", "cancelled"],
+    shipped: ["delivered"],
+    delivered: [],
+    cancelled: [],
+  };
   orders.forEach((order) => {
     html += `
                     <tr>
                         <td><strong>${order.id.substring(0, 8).toUpperCase()}</strong></td>
                         <td>
-                            ${escapeHtml(order.user_profiles?.full_name || "N/A")}<br>
-                            <small style="color: var(--light-color);">${escapeHtml(order.user_profiles?.phone || "")}</small>
+                            ${escapeHtml(order.recipient_name || order.user_profiles?.full_name || "N/A")}<br>
+                            <small style="color: var(--light-color);">${escapeHtml(order.recipient_phone || order.user_profiles?.phone || "")}</small>
                         </td>
                         <td>${order.order_items?.length || 0} items</td>
                         <td><strong>Rs.${parseFloat(order.total_amount).toLocaleString()}</strong></td>
@@ -67,12 +74,8 @@ async function loadOrders() {
                         <td>${new Date(order.created_at).toLocaleDateString()}</td>
                         <td>
                             <div class="admin-table-actions">
-                                <select onchange="updateStatus('${order.id}', this.value)" style="padding: 0.5rem; font-size: 1.2rem;">
-                                    <option value="pending" ${order.status === "pending" ? "selected" : ""}>Pending</option>
-                                    <option value="processing" ${order.status === "processing" ? "selected" : ""}>Processing</option>
-                                    <option value="shipped" ${order.status === "shipped" ? "selected" : ""}>Shipped</option>
-                                    <option value="delivered" ${order.status === "delivered" ? "selected" : ""}>Delivered</option>
-                                    <option value="cancelled" ${order.status === "cancelled" ? "selected" : ""}>Cancelled</option>
+                                <select aria-label="Order status" ${next[order.status].length ? "" : "disabled"} onchange="updateStatus('${order.id}', this.value, '${order.status}')" style="padding: 0.5rem; font-size: 1.2rem;">
+                                 ${[order.status, ...next[order.status]].map((s) => `<option value="${s}">${s[0].toUpperCase() + s.slice(1)}</option>`).join("")}
                                 </select>
                                 <button class="btn btn-primary" onclick="viewOrderDetails('${order.id}')" style="padding: 0.5rem 1rem; font-size: 1.2rem;">View</button>
                             </div>
@@ -85,22 +88,34 @@ async function loadOrders() {
   document.getElementById("admin-orders-table").innerHTML = html;
 }
 
-async function updateStatus(orderId, status) {
+async function updateStatus(orderId, status, previous) {
   const updateData = { status };
+  if (
+    status === "cancelled" &&
+    !confirm("Cancel this order and return available items to stock?")
+  )
+    return loadOrders();
   if (status === "shipped") {
-    updateData.tracking_number = `BH${Date.now()}`;
+    const reference = prompt(
+      "Enter the carrier tracking reference, or leave blank if unavailable.",
+    );
+    if (reference === null) return loadOrders();
+    updateData.tracking_number = reference.trim() || null;
   }
-
   const { error } = await supabase
     .from("orders")
     .update(updateData)
-    .eq("id", orderId);
-  if (error) {
-    showAlert("Error updating order", "error");
-    await loadOrders();
-  } else {
-    showAlert("Order status updated", "success");
-  }
+    .eq("id", orderId)
+    .eq("status", previous)
+    .select("id")
+    .single();
+  if (error)
+    showAlert(
+      "Order changed or update denied. Check the current status.",
+      "error",
+    );
+  else showAlert("Order status updated", "success");
+  await loadOrders();
 }
 
 async function viewOrderDetails(orderId) {
@@ -126,10 +141,12 @@ async function viewOrderDetails(orderId) {
                     </div>
                     <h3 style="margin-bottom: 1rem;">Customer Information</h3>
                     <div style="margin-bottom: 2rem; background: #f9f9f9; padding: 1rem; border-radius: 5px;">
-                        <p><strong>Name:</strong> ${escapeHtml(order.user_profiles?.full_name || "N/A")}</p>
-                        <p><strong>Phone:</strong> ${escapeHtml(order.user_profiles?.phone || "N/A")}</p>
-                        <p><strong>Address:</strong> ${escapeHtml(order.user_profiles?.address || "N/A")}</p>
+                        <p><strong>Name:</strong> ${escapeHtml(order.recipient_name || order.user_profiles?.full_name || "N/A")}</p>
+                        <p><strong>Phone:</strong> ${escapeHtml(order.recipient_phone || order.user_profiles?.phone || "N/A")}</p>
+                        <p><strong>Address:</strong> ${escapeHtml(order.delivery_address || "No address recorded at checkout")}</p>
                     </div>
+                    ${order.delivery_note ? `<p><strong>Delivery note:</strong> ${escapeHtml(order.delivery_note)}</p>` : ""}
+                    ${order.payment_method === "cod" ? "<p>Cash on delivery</p>" : ""}
                     <h3 style="margin-bottom: 1rem;">Items</h3>
                     <div style="margin-bottom: 2rem;">
                         ${order.order_items
