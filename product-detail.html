@@ -7,6 +7,7 @@
     <link rel="stylesheet" type="text/css" href="css/style.css" />
     <link rel="icon" href="/byte.svg" />
     <link rel="stylesheet" href="/css/store.css" />
+    <link rel="stylesheet" href="/css/details.css" />
   </head>
   <body class="store">
     <header id="mast"></header>
@@ -19,10 +20,13 @@
       <!-- Product Detail Section -->
       <div class="product-detail" id="product-detail-container">
         <div class="product-detail-image">
-          <img id="product-image" src="/byte.svg" alt="Product" />
+          <div id="focus-image"></div>
+          <div id="thumbs"></div>
+          <small id="illustration"></small>
         </div>
         <div class="product-detail-info">
-          <a id="product-brand"></a><h1 id="product-name">Loading...</h1>
+          <a id="product-brand"></a>
+          <h1 id="product-name">Loading...</h1>
           <p class="price" id="product-price">Rs.0/-</p>
           <p class="stock" id="product-stock">Checking availability...</p>
           <p style="font-size: 1.4rem; color: var(--light-color)">
@@ -31,11 +35,12 @@
           <p class="description" id="product-description">
             Loading product details...
           </p>
+          <div id="options-panel"></div>
           <div class="quantity-input">
             <label for="quantity" style="font-size: 1.6rem; margin-right: 1rem"
               >Quantity:</label
             >
-            <input type="number" id="quantity" value="1" min="1" />
+            <input type="number" id="quantity" required value="1" min="1" />
           </div>
           <button
             disabled
@@ -55,6 +60,10 @@
             <a href="cart.html">View cart →</a>
           </p>
         </div>
+      </div>
+      <div id="attributes" hidden>
+        <h2>Technical specifications</h2>
+        <dl></dl>
       </div>
     </main>
     <footer id="foot"></footer>
