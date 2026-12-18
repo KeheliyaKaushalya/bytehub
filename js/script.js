@@ -698,6 +698,7 @@ function showProductModal(productId = null) {
   const submitLabel = submitBtn.textContent;
   const fields = form.querySelector("#part-fields");
   let getSpecs = editSpecs(fields);
+  let originalStock;
   if (isEdit) submitBtn.disabled = true;
 
   // Load categories first, then (when editing) the product, so the saved
@@ -737,6 +738,7 @@ function showProductModal(productId = null) {
     }
 
     getSpecs = editSpecs(fields, product);
+    originalStock = product.stock_quantity;
     submitBtn.disabled = false;
     document.getElementById("prod-name").value = product.name || "";
     document.getElementById("prod-brand").value = product.brand || "";
@@ -795,10 +797,24 @@ function showProductModal(productId = null) {
     submitBtn.disabled = true;
     submitBtn.textContent = "Saving...";
 
-    const { error } = isEdit
-      ? await supabase.from("products").update(productData).eq("id", productId)
+    const { error, data: updated } = isEdit
+      ? await supabase
+          .from("products")
+          .update(productData)
+          .eq("id", productId)
+          .eq("stock_quantity", originalStock)
+          .select("id")
+          .maybeSingle()
       : await supabase.from("products").insert([productData]);
 
+    if (isEdit && !error && !updated) {
+      showAlert(
+        "Stock changed or product removed. Reopen the editor to refresh.",
+        "error",
+      );
+      submitBtn.textContent = "Reopen to refresh";
+      return;
+    }
     if (error) {
       console.error(error);
       showAlert("Could not save product: " + error.message, "error");
