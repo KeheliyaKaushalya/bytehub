@@ -12,22 +12,97 @@
     <header id="mast"></header>
     <main class="wrap">
       <div class="crumb"><a href="index.html">Home</a> / Catalog</div>
-      <h1 id="catalog-title">All products</h1>
-      <div class="filters">
-        <select aria-label="Category" id="filter">
-          <option value="">All categories</option>
-        </select>
-        <label><input type="checkbox" id="available" /> In stock only</label>
-        <select id="sort" aria-label="Sort products">
-          <option value="featured">Featured first</option>
-          <option value="low">Price • Low to high</option>
-          <option value="high">Price • High to low</option>
-          <option value="name">Name • A to Z</option>
-        </select>
-        <a href="products.html">Reset</a>
+      <div class="catalog-head">
+        <div>
+          <h1 id="catalog-title">All products</h1>
+          <p role="status" id="matches">Loading products…</p>
+        </div>
+        <div class="catalog-tools">
+          <button
+            id="toggle-filters"
+            aria-expanded="false"
+            aria-controls="refine"
+          >
+            <i class="fa fa-sliders"></i> Filters
+          </button>
+          <label
+            >Sort by
+            <select id="sort" aria-label="Sort products">
+              <option value="featured">Recommended</option>
+              <option value="low">Price: low to high</option>
+              <option value="high">Price: high to low</option>
+              <option value="new">Newest first</option>
+              <option value="name">Name: A to Z</option>
+            </select></label
+          >
+        </div>
       </div>
-      <p role="status" id="matches">Loading products…</p>
-      <div class="tiles" id="products-grid"></div>
+      <div id="chips"></div>
+      <div class="catalog-layout">
+        <form id="refine" aria-label="Product filters">
+          <div class="panel-title">
+            <strong><i class="fa fa-sliders"></i> Filters</strong
+            ><button type="button" id="clear">Clear all</button>
+          </div>
+          <label
+            ><input type="checkbox" id="available" name="stock" value="1" />In
+            stock only</label
+          >
+          <label
+            ><input
+              type="checkbox"
+              id="picks"
+              name="featured"
+              value="1"
+            />Featured only</label
+          >
+          <details open>
+            <summary>Price <small>LKR</small></summary>
+            <div class="range">
+              <input
+                type="number"
+                id="min"
+                name="min"
+                min="0"
+                max="9999999999.99"
+                step=".01"
+                placeholder="Min"
+                aria-label="Minimum price"
+              /><span>–</span
+              ><input
+                type="number"
+                id="max"
+                name="max"
+                min="0"
+                max="9999999999.99"
+                step=".01"
+                placeholder="Max"
+                aria-label="Maximum price"
+              />
+            </div>
+            <button class="apply">Apply price</button>
+          </details>
+          <details open>
+            <summary>Categories</summary>
+            <div id="categories-list"></div>
+          </details>
+          <details open>
+            <summary>Brands</summary>
+            <input
+              id="brand-search"
+              aria-label="Find brand"
+              placeholder="Find a brand"
+              type="search"
+            />
+            <div id="brand-list"></div>
+          </details>
+          <button id="finish" type="button" class="apply">Show results</button>
+        </form>
+        <div class="results">
+          <div class="tiles" id="products-grid"></div>
+          <nav aria-label="Catalog pages" id="pages"></nav>
+        </div>
+      </div>
     </main>
     <footer id="foot"></footer>
     <script type="module" src="/js/script.js"></script>
