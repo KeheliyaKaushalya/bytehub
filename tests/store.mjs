@@ -11,6 +11,7 @@ await server.listen();
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_PATH || undefined,
 });
+let db;
 try {
   const page = await browser.newPage({ viewport: { width: 390, height: 840 } });
   const errors = [];
@@ -18,24 +19,24 @@ try {
     errors.push(e);
     console.error(e.message);
   });
-  const { PGlite } = await import("@electric-sql/pglite");
-  const { readFileSync: read } = await import("node:fs");
-  const db = new PGlite();
-  await db.exec(
-    "create table categories(id uuid primary key,name text unique,image_url text);create table products(id uuid primary key,category_id uuid references categories,name text,description text, price int, stock_quantity int,featured boolean,image_url text);",
-  );
-  await db.exec(read("supabase/catalog.sql", "utf8"));
+  const { setup, search } = await import("./catalog-db.mjs");
+  db = await setup();
+  await db.exec("set role anon");
   const cats = (await db.query("select * from categories order by name")).rows;
   const rows = (
     await db.query(
       "select p.*,json_build_object('name',c.name) categories from products p join categories c on p.category_id=c.id",
     )
   ).rows;
-  await db.close();
+
   page.setDefaultTimeout(15000);
-  await page.route("https://fixture.supabase.co/**", (route) => {
+  await page.route("https://fixture.supabase.co/**", async (route) => {
     const url = new URL(route.request().url()),
       q = url.searchParams;
+    if (url.pathname.endsWith("/search_catalog"))
+      return route.fulfill({
+        json: await search(db, route.request().postDataJSON()),
+      });
     let json = url.pathname.endsWith("categories") ? cats : rows;
     if (q.has("featured")) json = rows.filter((r) => r.featured);
     if (q.get("id")?.startsWith("in."))
@@ -65,10 +66,59 @@ try {
     await page.locator(".shelf a").first().click();
     await page.locator(".product-card").first().waitFor();
     assert.equal(await page.locator(".product-card").count(), 3);
-    await page.selectOption("#filter", "");
+    const waitForCount = (n) =>
+      page.waitForFunction(
+        (n) =>
+          document
+            .querySelector("#matches")
+            ?.textContent.includes("of " + n + " products"),
+        n,
+      );
+    await page.click("#chips button");
+    await waitForCount(36);
+    if (process.env.SHOTS)
+      await page.screenshot({ path: "../ByteHub-Catalog-" + width + ".png" });
+    await page.getByRole("button", { name: "Next", exact: true }).click();
+    await page.waitForFunction(() =>
+      document.querySelector("#matches").textContent.includes("13–24"),
+    );
+    await page.goBack();
+    await page.waitForFunction(() =>
+      document.querySelector("#matches").textContent.includes("1–12"),
+    );
+    if (width < 801) await page.click("#toggle-filters");
+    await page.fill("#brand-search", "AMD");
+    await page.getByLabel("AMD", { exact: true }).check();
+    await waitForCount(2);
+    await page.fill("#max", "40000");
+    await page.click("#refine .apply");
+    await waitForCount(1);
+    await page.fill("#min", "45000");
+    await page.click("#refine .apply");
+    assert.equal(
+      await page.locator("#max").evaluate((n) => n.validity.valid),
+      false,
+    );
+    await page.fill("#min", "1");
+    await page.fill("#max", "100");
+    await page.click("#refine .apply");
+    await page.locator(".blank").waitFor();
+    await page.click("#clear");
+    await waitForCount(36);
+    if (width === 390 && process.env.SHOTS)
+      await page.screenshot({ path: "../ByteHub-Filters.png" });
+
     await page.check("#available");
     await page.selectOption("#sort", "low");
-    assert.equal(await page.locator(".product-card").count(), 34);
+    await waitForCount(34);
+    await page.waitForFunction(
+      () =>
+        document.querySelector(".product-card h3").textContent ===
+        "Logitech K120",
+    );
+    assert.equal(await page.locator(".product-card").count(), 12);
+    if (width < 801) await page.click("#finish");
+
     await page.locator(".product-card a").first().click();
     await page.locator(".product-detail-image .hardware").waitFor();
     if (process.env.SHOTS)
@@ -94,10 +144,19 @@ try {
     await page.press("#search-box", "Enter");
     await page.locator(".product-card").first().waitFor();
     assert.equal(await page.locator(".product-card").count(), 2);
+    await page.fill("#search-box", "RTX");
+    await page.locator("#suggestions a").first().waitFor();
+    await page.press("#search-box", "ArrowDown");
+    await page.press("#search-box", "Enter");
+    await page.waitForURL("**/product-detail.html?id=*");
+    await page.waitForFunction(() =>
+      document.querySelector("#product-name")?.textContent.includes("RTX"),
+    );
     console.log(width, "passed");
   }
   assert.deepEqual(errors, []);
 } finally {
+  await db?.close();
   await browser.close();
   await server.close();
 }
