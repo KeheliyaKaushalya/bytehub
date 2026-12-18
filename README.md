@@ -1,226 +1,71 @@
-# ByteHub E-Commerce Website
+# ByteHub | Phase 2
 
-A complete e-commerce web application for computer hardware and accessories.
+The navy and violet storefront uses Vite and Supabase. It includes shared navigation, a category shelf, a featured collection, a filterable product catalog, product details and a responsive cart. The original React category editor and existing order and admin tools remain available.
 
-## Project Overview
+## Upgrading from Phase 1
 
-ByteHub is a fully functional e-commerce website built with HTML, CSS, JavaScript, and Supabase (PostgreSQL database). It includes all required functionalities for an e-commerce platform.
+Keep both project folders side by side. Open PowerShell inside ByteHub-Phase-2, where package.json is located. Adjust the first path if your previous folder has a different name.
 
-## Features
+```powershell
+Copy-Item ..\ByteHub-Phase-1\.env .env
+npm ci
+npm run dev
+```
 
-### Frontend (Customer Features)
-- Home Page with featured products and categories
-- Products listing page with search and filter
-- Product detail page with add to cart functionality
-- Shopping cart with quantity management
-- User registration with validation
-- User login/logout functionality
-- User dashboard (profile management)
-- Order history with tracking
-- Contact Us form
-- About Us page
-- FAQ page
-- Privacy Policy page
-- Terms & Conditions page
+Open the local URL printed by Vite. Your existing Supabase database already contains the catalog. No SQL changes are needed. Stop any other Vite server before using the same port. Keep the local environment file out of Git.
 
-### Backend (Admin Features)
-- Admin dashboard with statistics
-- Product management (Add, Edit, Delete)
-- User management (View users, Toggle admin status)
-- Order management (View, Update status, Track)
-- FAQ management (Add, Edit, Delete)
-- Contact form submissions viewer
+Product images supplied through the admin dashboard take priority. The bundled hardware illustrations are representative category images for the original seeded icons. Replace them with verified product photography before commercial use. The catalog filters and sorts the returned rows in the browser. Server pagination for larger inventory is deferred.
 
-## Technology Stack
+## Local checks
 
-- **Frontend:** HTML, CSS, JavaScript (Vanilla)
-- **Backend Database:** Supabase (PostgreSQL)
-- **Authentication:** Supabase Auth
-- **Icons:** Font Awesome 4.7
-- **Slider:** Swiper.js
-- **Fonts:** Google Fonts (Poppins)
+Run after npm ci. Tested with Node 24.
 
-## Setup Instructions for Viva Exam
+```powershell
+npm test
+npx playwright install chromium
+npm run test:browser
+npm run test:store
+```
 
-### Prerequisites
-1. A web browser (Chrome, Firefox, Edge, etc.)
-2. Internet connection (for loading CDN resources and Supabase)
+These checks work without a Supabase account. The database tests run the migration in PGlite with simulated Supabase user identities. The browser tests run Chromium with intercepted API requests. They do not test hosted authentication or production infrastructure.
 
-### Running the Project
+## New installations only
 
-#### Option 1: Direct File Opening
-1. Download and extract the project folder
-2. Open `index.html` in any modern web browser
-3. The website will load with sample data from the database
+**Fresh test project** — Create a separate, empty Supabase project. In its SQL Editor, run `supabase/migrations/001_foundation.sql` once before creating users. Then run `supabase/catalog.sql` once for the optional 36-product sample catalog. The migration creates eight tables and an account creation trigger. It does not backfill existing accounts.
 
-#### Option 2: Using a Local Server (Recommended)
-1. Install a local server like:
-   - **WAMP Server** (Windows)
-   - **XAMPP** (Cross-platform)
-   - **Live Server** extension in VS Code
+## Run against the fresh project
 
-2. Place the project folder in:
-   - WAMP: `C:\wamp\www\bytehub`
-   - XAMPP: `C:\xampp\htdocs\bytehub`
+```powershell
+Copy-Item .env.example .env
+notepad .env
+```
 
-3. Start WAMP/XAMPP services
-4. Open browser and go to: `http://localhost/bytehub/index.html`
+Set VITE_SUPABASE_URL to the test project's URL and VITE_SUPABASE_ANON_KEY to its publishable key or legacy anon key. Vite exposes these values to visitors. Never use a secret key, service role key or database password. Save and close the file.
 
-### Demo Accounts
+```powershell
+npm run dev
+```
 
-#### Customer Account
-1. Go to the Registration page
-2. Create a new account with:
-   - Name: Test User
-   - Email: test@example.com
-   - Password: test123
-3. After registration, login with these credentials
-
-#### Admin Account
-To access admin features:
-
-1. First, register a regular account through the website
-2. Then run this SQL command in Supabase SQL Editor to make yourself an admin:
+Open the local URL printed by Vite. Register a test account and confirm the email if requested. Configure the Auth site URL for the local Vite origin when using confirmation emails. To make the first administrator, copy your own test account UUID from Authentication > Users and replace the placeholder in this statement in the test project's SQL Editor.
 
 ```sql
-UPDATE user_profiles
-SET is_admin = true
-WHERE id IN (
-    SELECT id FROM auth.users
-    WHERE email = 'your-email@example.com'
-);
+update public.user_profiles
+set is_admin = true
+where id = 'YOUR-TEST-USER-UUID'
+returning id, is_admin;
 ```
 
-3. Login with that account
-4. Navigate to: `http://localhost/bytehub/admin.html`
+Check that exactly one row changed. Sign in again, open the account menu and choose **Admin panel**. Additional roles can be assigned under Users. There is no default admin password.
 
-## Database Schema
+## Manual acceptance checks
 
-The database includes the following tables:
+1. Create a category in Admin panel > Categories. Add a product in Products, select that category and mark it featured. Check the homepage and catalog.
+2. Rename the category. Try deleting it with an assigned product. Move the product to another category first, then delete the empty category.
+3. As a guest, add an item, change its quantity and sign in. Verify the merged cart. Review the exact quantities and prices before placing a test order.
+4. Check My Orders, the remaining stock and the empty cart. Cancel the test order from Admin panel > Orders and verify stock returns once. Delivered and cancelled orders are final. Deleting a product removes its cart entries and keeps historical order line names and prices. A deleted product cannot be restocked.
 
-| Table | Description |
-|-------|-------------|
-| categories | Product categories |
-| products | All products with details |
-| user_profiles | Extended user information |
-| cart_items | Shopping cart items |
-| orders | Customer orders |
-| order_items | Items in each order |
-| faqs | FAQ entries |
-| contacts | Contact form submissions |
+## Build and limits
 
-## File Structure
+Run `npm run build` with the test environment configured and `npm run preview` to inspect the output. Host at the domain root. Rebuild after changing the environment.
 
-```
-bytehub/
-├── index.html              # Home page
-├── products.html           # Products listing
-├── product-detail.html     # Product detail page
-├── cart.html              # Shopping cart
-├── register.html          # User registration
-├── dashboard.html         # User profile/dashboard
-├── orders.html            # Order history
-├── about.html             # About Us page
-├── contact.html           # Contact Us page
-├── faq.html               # FAQ page
-├── privacy.html           # Privacy Policy
-├── terms.html             # Terms & Conditions
-├── admin.html             # Admin dashboard
-├── admin-products.html    # Product management
-├── admin-users.html       # User management
-├── admin-orders.html      # Order management
-├── admin-faqs.html        # FAQ management
-├── css/
-│   └── style.css          # All styles
-├── js/
-│   └── script.js          # All JavaScript
-└── README.md              # This file
-```
-
-## Form Validations
-
-All forms include client-side validation:
-
-- **Registration Form:**
-  - Name: Minimum 2 characters
-  - Email: Valid email format
-  - Password: Minimum 6 characters
-  - Confirm Password: Must match password
-
-- **Contact Form:**
-  - Name: Minimum 2 characters
-  - Email: Valid email format
-  - Message: Minimum 10 characters
-
-- **Login Form:**
-  - Email: Valid email format
-  - Password: Minimum 6 characters
-
-## Testing the Website
-
-### Customer Flow
-1. Open `index.html`
-2. Browse products on the home page
-3. Click "View Details" to see product page
-4. Click "Add to Cart"
-5. Click cart icon to view cart
-6. Click "View Cart" for full cart page
-7. Register an account
-8. Login
-9. Checkout from cart
-10. View orders in "My Orders"
-
-### Admin Flow
-1. Make your account an admin (see Admin Account section)
-2. Login with admin account
-3. Go to `admin.html`
-4. Add/Edit/Delete products
-5. View and manage users
-6. Process orders
-7. Manage FAQs
-
-## Sample Data
-
-The database is pre-populated with:
-- 4 Product categories
-- 8 Featured products
-- 5 FAQ entries
-
-## Troubleshooting
-
-1. **Products not loading:**
-   - Check internet connection
-   - Open browser console (F12) for errors
-
-2. **Login not working:**
-   - Clear browser cache
-   - Check if cookies are enabled
-
-3. **Admin panel not accessible:**
-   - Ensure your account has `is_admin = true`
-   - Re-login after setting admin status
-
-## Notes for Viva Exam
-
-1. The project demonstrates:
-   - Complete CRUD operations for products, users, orders, FAQs
-   - User authentication with Supabase
-   - Row Level Security (RLS) for data protection
-   - Form validation on both frontend and backend
-   - Responsive design for all screen sizes
-   - Admin panel for website management
-
-2. Database connection is already configured in the code. No additional setup required.
-
-3. The Supabase project is hosted online - data persists between sessions.
-
-4. All functionality works in real-time with the database.
-
-## Developer Credits
-
-Developed as part of the Web Application Development project.
-Supabase backend is pre-configured and ready for demonstration.
-
----
-
-For any issues during the viva exam, please check the browser console (F12 -> Console tab) for error messages.
+Checkout creates a pending order without processing payment. Delivery address snapshots, payment integration, shipment integration, password recovery, newsletter delivery and production abuse controls are outstanding. Tracking references are local test values. Some existing marketing images and links are external or placeholders. The cart uses the latest saved quantity when two tabs edit the same line. Checkout checks the displayed quantities and prices against locked database rows. Validate with a hosted staging project before deployment.
