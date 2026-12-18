@@ -15,7 +15,11 @@ test("ByteHub database", async (t) => {
  create table auth.users(id uuid primary key,raw_user_meta_data jsonb);
  create function auth.uid() returns uuid language sql as $$ select current_setting('request.jwt.claim.sub',true)::uuid $$;
  grant usage on schema auth to anon,authenticated;`);
-  for (const f of ["migrations/001_foundation", "sample"])
+  for (const f of [
+    "migrations/001_foundation",
+    "migrations/002_accounts",
+    "sample",
+  ])
     await run(readFileSync("supabase/" + f + ".sql", "utf8"));
   await run(`insert into auth.users values ('${buyer}','{"is_admin":true}'),('${admin}','{}');
  update user_profiles set is_admin=true where id='${admin}';set role anon`);
@@ -62,8 +66,37 @@ test("ByteHub database", async (t) => {
       assert.equal(await value("select quantity from cart_items"), 2);
     },
   );
+  await t.test(
+    "address book is private even from other signed-in admins",
+    async () => {
+      await run(
+        "insert into saved_addresses(label,address) values ('Home','Colombo 07')",
+      );
+      await run(
+        "update user_profiles set address='Colombo 07' where id=auth.uid()",
+      );
+      await login(admin);
+      assert.equal(await value("select count(*)::int from saved_addresses"), 0);
+      await run("delete from saved_addresses");
+      await login(buyer);
+      assert.equal(await value("select count(*)::int from saved_addresses"), 1);
+      await assert.rejects(
+        run("update saved_addresses set user_id='" + admin + "'"),
+        /permission denied/,
+      );
+      await run(
+        "update saved_addresses set label='Work';delete from saved_addresses",
+      );
+    },
+  );
   await t.test("checkout once and preserve line prices", async () => {
     await checkout(95000);
+    await run("update user_profiles set address='Kandy' where id=auth.uid()");
+    assert.equal(
+      await value("select delivery_address from orders"),
+      "Colombo 07",
+    );
+
     await assert.rejects(checkout(95000), /changed cart/);
     assert.equal(await value("select stock_quantity from products"), 1);
     assert.equal(await value("select total_amount::int from orders"), 190000);
