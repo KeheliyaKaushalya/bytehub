@@ -2,69 +2,141 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Shopping Cart - ByteHub</title>
-    <link rel="stylesheet" type="text/css" href="css/style.css" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Shopping cart · ByteHub</title>
     <link rel="icon" href="/byte.svg" />
+    <link rel="stylesheet" href="/css/style.css" />
     <link rel="stylesheet" href="/css/store.css" />
+    <link rel="stylesheet" href="/css/checkout.css" />
   </head>
   <body class="store">
     <header id="mast"></header>
-
-    <!-- Page Banner -->
-    <section class="page-banner">
-      <h1>Shopping Cart</h1>
-      <p>Review your items before checkout</p>
-    </section>
-
-    <!-- Cart Section -->
-    <section class="wrap">
-      <div class="cart-container">
-        <div class="cart-items" id="cart-items-list">
-          <!-- Cart items loaded dynamically -->
+    <main class="wrap" id="purchase">
+      <div class="crumb"><a href="products.html">Catalog</a> / Checkout</div>
+      <div class="path">
+        <h1 tabindex="-1" id="step-heading">Shopping cart</h1>
+        <ol aria-label="Checkout progress">
+          <li aria-current="step">Cart</li>
+          <li>Delivery</li>
+          <li>Review</li>
+        </ol>
+      </div>
+      <p id="sync-error" role="alert" hidden>
+        We couldn't sync the cart. <a href="cart.html">Retry</a>
+      </p>
+      <div class="cart-container" id="layout">
+        <div class="cart-items" id="cart-items-list">Loading your cart…</div>
+        <form class="sheet" id="shipping" hidden>
+          <h2>Delivery details</h2>
+          <p>Choose a saved address or enter one for this order.</p>
+          <div class="fields">
+            <label
+              >Recipient name<input
+                name="recipient"
+                id="recipient"
+                autocomplete="name"
+                required
+                minlength="2"
+                maxlength="100"
+            /></label>
+            <label
+              >Phone number<input
+                type="tel"
+                name="phone"
+                id="phone"
+                autocomplete="tel"
+                placeholder="077 123 4567"
+                required
+                maxlength="22"
+            /></label>
+          </div>
+          <label id="saved-group" hidden
+            >Saved addresses<select id="saved"></select
+          ></label>
+          <small id="address-hint" role="status"></small>
+          <label
+            >Delivery address<textarea
+              id="destination"
+              name="destination"
+              autocomplete="street-address"
+              placeholder="House number, street, city and postal code"
+              rows="3"
+              required
+              minlength="8"
+              maxlength="500"
+            ></textarea>
+          </label>
+          <label
+            >Delivery instructions <span>(optional)</span
+            ><textarea
+              id="instructions"
+              name="instructions"
+              rows="2"
+              maxlength="300"
+              placeholder="For example, call before arrival"
+            ></textarea>
+          </label>
+          <p>
+            Changes here apply to this order only.
+            <a href="dashboard.html#addresses">Manage address book</a>
+          </p>
+        </form>
+        <div class="sheet" id="review" hidden>
+          <div class="between">
+            <h2>Deliver to</h2>
+            <button id="edit">Edit details</button>
+          </div>
+          <div id="recipient-summary"></div>
+          <div class="between">
+            <h2>Your items</h2>
+            <button id="edit-cart">Edit cart</button>
+          </div>
+          <div id="order-lines"></div>
         </div>
-        <div class="cart-summary hidden" id="cart-summary-container">
-          <h2>Order Summary</h2>
-          <div style="margin-bottom: 1.5rem">
-            <div class="cart-summary-row">
-              <span>Items:</span>
-              <span id="summary-items">0</span>
-            </div>
-            <div class="cart-summary-row">
-              <span>Delivery:</span>
-              <span>Free</span>
-            </div>
-            <div class="cart-summary-row total">
-              <span>Total:</span>
-              <span id="summary-total">Rs.0/-</span>
+        <aside class="cart-summary hidden" id="cart-summary-container">
+          <h2>Order summary</h2>
+          <div class="between">
+            <span>Items</span><strong id="summary-items"></strong>
+          </div>
+          <div class="between">
+            <span>Subtotal</span><strong id="subtotal"></strong>
+          </div>
+          <div class="between"><span>Delivery</span><strong>Free</strong></div>
+          <div class="between due">
+            <span>Total</span><strong id="summary-total"></strong>
+          </div>
+          <div class="payment">
+            <i class="fa fa-truck"></i>
+            <div>
+              <b>Cash on delivery</b>
+              <p>Pay the full amount when your order arrives.</p>
             </div>
           </div>
-          <button id="checkout-btn" class="btn btn-primary" style="width: 100%">
-            Proceed to Checkout
+          <p id="problem" role="alert" hidden></p>
+          <button class="action" id="checkout-btn">Proceed to checkout</button>
+          <button
+            class="action"
+            type="submit"
+            form="shipping"
+            id="continue"
+            hidden
+          >
+            Review order
           </button>
-          <a
-            href="products.html"
-            class="btn"
-            style="width: 100%; margin-top: 1rem"
-          >
-            Continue Shopping
-          </a>
-          <p
-            style="
-              font-size: 1.3rem;
-              color: var(--light-color);
-              margin-top: 2rem;
-              text-align: center;
-            "
-          >
-            <i class="fa fa-lock"></i> Order placement only. No online payment.
-          </p>
-        </div>
+          <button class="action" id="place" hidden>Place order</button>
+          <a href="products.html" id="keep">Continue shopping</a>
+          <button id="back" hidden>Back to cart</button>
+        </aside>
       </div>
-    </section>
-
-    <!--Footer Section-->
-
+      <div class="sheet" id="receipt" hidden>
+        <i class="fa fa-check-circle"></i>
+        <h2>Order placed</h2>
+        <p id="confirmation"></p>
+        <p id="pay"></p>
+        <a class="action" id="track" href="orders.html">View my order</a
+        ><a href="products.html">Continue shopping</a>
+      </div>
+    </main>
     <footer id="foot"></footer>
     <script type="module" src="/js/script.js"></script>
   </body>
