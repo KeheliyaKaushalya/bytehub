@@ -1,56 +1,203 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Manage Products - ByteHub Admin</title>
-    <link rel="stylesheet" type="text/css" href="css/style.css">
-    <link rel="icon" href="/byte.svg">
-</head>
-<body>
-    <!--Header section-->
-    <header class="header">
-        <a href="index.html" class="logo"><i class="fa fa-desktop" aria-hidden="true"></i>ByteHub Admin</a>
-
-        <nav class="navbar">
-            <a href="index.html">View Site</a>
-            <a href="admin.html">Dashboard</a>
-        </nav>
-
-        <div class="icons">
-            <div class="fa fa-bars" id="menu-btn"></div>
-            <div class="fa fa-sign-out" id="admin-logout-btn"></div>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Products | ByteHub Admin</title>
+    <link rel="icon" href="/byte.svg" />
+    <link rel="stylesheet" href="/css/admin.css" />
+    <link rel="stylesheet" href="/css/products-admin.css" />
+  </head>
+  <body>
+    <aside>
+      <a class="brand" href="admin.html"
+        ><img src="/byte.svg" alt="" />Byte<span>Hub</span></a
+      >
+      <nav aria-label="Administration">
+        <a href="admin.html#overview" id="dashLink"
+          ><i class="fa fa-th-large"></i>Overview</a
+        >
+        <a href="admin.html#inventory" id="stockLink"
+          ><i class="fa fa-cubes"></i>Inventory <b id="badge"></b
+        ></a>
+        <a href="admin-orders.html"><i class="fa fa-truck"></i>Orders</a>
+        <a class="active" href="admin-products.html"
+          ><i class="fa fa-shopping-bag"></i>Products</a
+        >
+        <a href="admin-categories.html"><i class="fa fa-tags"></i>Categories</a>
+        <a href="admin-users.html"><i class="fa fa-users"></i>Users</a>
+        <a href="admin-faqs.html"><i class="fa fa-question-circle"></i>FAQs</a>
+      </nav>
+      <button id="logout"><i class="fa fa-sign-out"></i> Sign out</button>
+    </aside>
+    <main>
+      <header>
+        <span>Store administration</span
+        ><a href="index.html"
+          >Visit store <i class="fa fa-external-link"></i
+        ></a>
+      </header>
+      <div class="line heading">
+        <h1 id="title">Products</h1>
+        <button class="primary" id="add" disabled>+ Add New Product</button>
+      </div>
+      <p id="message" role="status">Checking admin access…</p>
+      <article id="list" hidden>
+        <div class="filters line">
+          <input
+            id="search"
+            type="search"
+            aria-label="Find products"
+            placeholder="Search by name, brand or SKU"
+          /><select id="category" aria-label="Filter category">
+            <option value="">All categories</option></select
+          ><select id="type" aria-label="Filter products">
+            <option value="">All products</option>
+            <option value="featured">Featured</option>
+            <option value="variants">Variants</option>
+            <option value="out">Sold out</option>
+          </select>
         </div>
-    </header>
-
-    <!-- Admin Dashboard -->
-    <div class="dashboard-grid">
-        <div class="dashboard-sidebar">
-            <h3>Admin Panel</h3>
-            <a href="admin.html"><i class="fa fa-dashboard"></i> Dashboard</a>
-            <a href="admin-products.html" class="active"><i class="fa fa-shopping-bag"></i> Products</a>
-            <a href="admin-categories.html"><i class="fa fa-tags"></i> Categories</a>
-            <a href="admin-users.html"><i class="fa fa-users"></i> Users</a>
-            <a href="admin-orders.html"><i class="fa fa-truck"></i> Orders</a>
-            <a href="admin-faqs.html"><i class="fa fa-question-circle"></i> FAQs</a>
+        <table>
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Category</th>
+              <th>Price</th>
+              <th>Stock</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="records"></tbody>
+        </table>
+        <div class="line">
+          <span id="range"></span>
+          <div class="actions">
+            <button id="prev">Previous</button><button id="next">Next</button>
+          </div>
         </div>
-
-        <div class="dashboard-content">
-            <h2>Product Management</h2>
-            <div id="admin-products-table">
-                <div class="loading">
-                    <div class="spinner"></div>
-                    <p>Loading products...</p>
+      </article>
+      <form id="product-form" hidden>
+        <fieldset id="fields">
+          <div class="columns">
+            <div>
+              <article>
+                <h2>Product details</h2>
+                <label
+                  >Product name<input id="prod-name" required maxlength="200"
+                /></label>
+                <div class="pair">
+                  <label>Brand<input id="prod-brand" maxlength="60" /></label>
+                  <label
+                    >SKU<input
+                      id="sku"
+                      maxlength="48"
+                      placeholder="Unique item code"
+                  /></label>
+                  <label
+                    >Category<select id="prod-category" required>
+                      <option value="">Choose category</option>
+                    </select></label
+                  >
+                  <label
+                    >Price (Rs.)<input
+                      id="prod-price"
+                      type="number"
+                      min="0"
+                      max="9999999999.99"
+                      step=".01"
+                      required
+                  /></label>
+                  <label
+                    >Stock quantity<input
+                      id="prod-stock"
+                      type="number"
+                      min="0"
+                      max="2147483647"
+                      required
+                  /></label>
+                  <label class="check"
+                    ><input id="prod-featured" type="checkbox" /> Featured
+                    product</label
+                  >
                 </div>
+                <label
+                  >Description<textarea id="prod-desc" rows="3"></textarea>
+                </label>
+              </article>
+              <article>
+                <div class="line">
+                  <h2>Technical specifications</h2>
+                  <button type="button" id="addSpec">+ Add field</button>
+                </div>
+                <div id="specs"></div>
+              </article>
+              <article>
+                <h2>PC Builder</h2>
+                <div id="part-fields"></div>
+              </article>
             </div>
-        </div>
-    </div>
-
-    <section class="Footer">
-        <div class="credit"><p>&copy; 2024 ByteHub Admin. All Rights Reserved.</p></div>
-    </section>
-
-    <script type="module" src="/js/script.js"></script>
+            <div>
+              <article>
+                <h2>Product images</h2>
+                <p>Up to six public images. The first is the cover.</p>
+                <div id="photos"></div>
+                <label class="upload"
+                  >Choose images<input
+                    type="file"
+                    id="files"
+                    multiple
+                    accept="image/png,image/jpeg,image/webp"
+                  /><small>JPG, PNG or WebP · 5 MB each</small></label
+                >
+                <div class="actions">
+                  <input
+                    id="address"
+                    type="text"
+                    placeholder="https://…"
+                    aria-label="Image URL"
+                  /><button type="button" id="link">Add URL</button>
+                </div>
+                <p id="mediaError" role="alert"></p>
+              </article>
+              <article>
+                <h2>Product variants</h2>
+                <p>
+                  Use the same group and category to link options. Each option
+                  has its own price and stock.
+                </p>
+                <label
+                  >Variant group<input
+                    id="family"
+                    maxlength="80"
+                    list="groups"
+                    placeholder="e.g. Vengeance DDR5" /></label
+                ><datalist id="groups"></datalist>
+                <label
+                  >Option label<input
+                    id="option"
+                    maxlength="50"
+                    placeholder="e.g. 32 GB · Black"
+                /></label>
+                <small
+                  >Include the option in the product name so it appears on
+                  orders.</small
+                >
+              </article>
+            </div>
+          </div>
+          <div class="line controls">
+            <p id="error" role="alert"></p>
+            <div class="actions">
+              <button type="button" id="cancel">Cancel</button
+              ><button type="submit" class="primary" id="prod-submit">
+                Save product
+              </button>
+            </div>
+          </div>
+        </fieldset>
+      </form>
+    </main>
     <script type="module" src="/js/admin-products.js"></script>
-</body>
+  </body>
 </html>
