@@ -1,3 +1,4 @@
+import { browse, suggest } from "./catalog";
 import { supabase } from "./client";
 const el = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -15,7 +16,7 @@ export function mountShop() {
  <div id="auth-guest"><h3>Sign in</h3><form id="login-form">
  <input type="email" autocomplete="email" aria-label="Email" class="box" id="login-email" placeholder="Email address" required>
  <input type="password" autocomplete="current-password" aria-label="Password" class="box" id="login-password" placeholder="Password" required>
- <button class="btn btn-primary">Sign in</button><p>New here? <a href="register.html">Create an account</a></p></form></div>
+ <button class="btn btn-primary">Sign in</button><p><a href="forgot-password.html">Forgot password?</a> · <a href="login.html">Sign-in page</a></p><p>New here? <a href="register.html">Create an account</a></p></form></div>
  <div id="auth-user" style="display:none"><h3 id="user-name"></h3><a href="dashboard.html" class="btn">My account</a><a href="orders.html" class="btn">My orders</a><button id="logout-btn" class="btn">Sign out</button></div>
  </div></div>
  <nav class="wrap links"><a href="index.html">Home</a><a href="products.html">All products</a><a href="index.html#Categories">Categories</a><a href="index.html#featured">Featured</a><a href="about.html">About</a><a href="contact.html"><i class="fa fa-headphones"></i> Support</a></nav>`;
@@ -25,6 +26,7 @@ export function mountShop() {
     el("search-box").placeholder =
       "Search for components, peripherals and more…";
   el("search-box").value = params.get("search") || "";
+  suggest(artwork);
   const current = location.pathname.split("/").pop() || "index.html";
   mast
     .querySelector('a[href="' + current + '"]:not(.wordmark)')
@@ -152,61 +154,6 @@ export async function home(add) {
   new ResizeObserver(update).observe(shelf);
   update();
 }
-export async function catalog(add) {
-  const filter = el("filter"),
-    available = el("available"),
-    sort = el("sort"),
-    grid = el("products-grid");
-  const search = params.get("search");
-  let query = products();
-  if (search) query = query.ilike("name", "%" + search + "%");
-  const [cats, items] = await Promise.all([categories(), query]);
-  if (items.error || cats.error) {
-    el("matches").innerHTML = retry;
-    return;
-  }
-  for (const c of cats.data) filter.add(new Option(c.name, c.id));
-  filter.value = params.get("category") || "";
-  available.checked = params.has("stock");
-  if (["low", "high", "name"].includes(params.get("sort")))
-    sort.value = params.get("sort");
-  function draw() {
-    const rows = items.data.filter(
-      (p) =>
-        (!filter.value || filter.value === p.category_id) &&
-        (!available.checked || p.stock_quantity > 0),
-    );
-    rows.sort(
-      (
-        { price: a, name: n, featured: f },
-        { price: b, name: m, featured: g },
-      ) =>
-        sort.value === "low"
-          ? a - b
-          : sort.value === "high"
-            ? b - a
-            : sort.value === "name"
-              ? n.localeCompare(m)
-              : Number(!!g) - Number(!!f),
-    );
-    el("catalog-title").textContent = search
-      ? "Results for “" + search + "”"
-      : filter.selectedOptions[0]?.text || "All products";
-    el("matches").textContent =
-      rows.length + " product" + (rows.length === 1 ? "" : "s");
-    cards(grid, rows, add);
-    for (const [key, value] of Object.entries({
-      category: filter.value,
-      stock: available.checked ? "1" : "",
-      sort: sort.value === "featured" ? "" : sort.value,
-    }))
-      value ? params.set(key, value) : params.delete(key);
-    history.replaceState(
-      null,
-      "",
-      location.pathname + (params.size ? "?" + params : ""),
-    );
-  }
-  filter.onchange = available.onchange = sort.onchange = draw;
-  draw();
+export function catalog(add) {
+  browse((grid, rows) => cards(grid, rows, add));
 }
