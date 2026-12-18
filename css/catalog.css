@@ -1,0 +1,334 @@
+#search-form {
+  position: relative;
+}
+#suggestions {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  width: 100%;
+  background: #fcfcff;
+  box-shadow: 0 14px 35px #11132d33;
+  border-radius: 15px;
+  overflow: auto;
+  max-height: 54vh;
+  padding: 6px;
+  z-index: 3;
+}
+#mast #suggestions a {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 50px minmax(0, 1fr) auto;
+  gap: 12px;
+  padding: 10px;
+  color: var(--ink);
+  border-radius: 10px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+#mast #suggestions a:is(:hover, [aria-selected="true"]) {
+  background: #e6e4ff;
+}
+#suggestions img,
+#suggestions .hardware {
+  width: 100%;
+  max-height: 48px;
+  object-fit: contain;
+  border-radius: 7px;
+}
+#suggestions small {
+  color: #5333c1;
+  font-weight: 600;
+  font-size: 13px;
+}
+.catalog-head,
+.catalog-tools,
+.panel-title,
+#pages,
+#chips,
+.range {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.catalog-head,
+.panel-title {
+  justify-content: space-between;
+}
+.catalog-head {
+  margin: 0 0 24px;
+  scroll-margin-top: 28px;
+}
+#catalog-title {
+  font-size: 36px;
+  letter-spacing: -1.3px;
+  line-height: 1.23;
+  overflow-wrap: anywhere;
+}
+.catalog-head #matches {
+  margin: 6px 0 0;
+  font-size: 14px;
+}
+.catalog-tools {
+  flex-shrink: 0;
+  font-size: 14px;
+}
+.catalog-tools select,
+#toggle-filters,
+#pages button {
+  font-size: 14px;
+  border: 1px solid #cdcee6;
+  background: #fbfbff;
+  color: var(--ink);
+  border-radius: 10px;
+  padding: 11px 14px;
+  cursor: pointer;
+}
+.catalog-tools select {
+  margin-left: 10px;
+}
+.catalog-layout {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 26px;
+  align-items: start;
+}
+#refine {
+  background: #f9f9ff;
+  border: 1px solid var(--stroke);
+  border-radius: 18px;
+  padding: 22px;
+  min-width: 0;
+}
+.panel-title {
+  margin-bottom: 16px;
+  font-size: 19px;
+}
+.panel-title i {
+  margin-right: 6px;
+  color: var(--green);
+}
+#clear,
+#matches button,
+.blank button {
+  font-size: 14px;
+  background: none;
+  color: #5831d5;
+  font-weight: 600;
+}
+#refine label:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  font-size: 14px;
+  padding: 6px 0;
+  color: #343654;
+  overflow-wrap: anywhere;
+}
+#refine input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--green);
+  flex: none;
+}
+#refine label:has(:checked) {
+  font-weight: 600;
+  color: #5338be;
+}
+#refine details {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #dcddec;
+}
+#refine summary {
+  cursor: pointer;
+  font-size: 16px;
+  list-style: none;
+  font-weight: 600;
+}
+#refine summary:after {
+  content: "+";
+  float: right;
+  color: #71718f;
+}
+#refine details[open] summary:after {
+  content: "−";
+}
+#refine details[open] summary {
+  margin-bottom: 10px;
+}
+#refine small {
+  color: #626380;
+  font-weight: 400;
+}
+#refine input:not([type="checkbox"]) {
+  width: 100%;
+  min-width: 0;
+  background: white;
+  border: 1px solid #d6d6eb;
+  padding: 10px;
+  border-radius: 9px;
+  font-size: 14px;
+  appearance: textfield;
+}
+#refine input::-webkit-inner-spin-button {
+  appearance: none;
+}
+#refine .range {
+  gap: 6px;
+}
+#refine .apply {
+  width: 100%;
+  padding: 10px;
+  margin-top: 12px;
+  border-radius: 9px;
+  background: #e7e5ff;
+  color: #5335bd;
+  font-weight: 600;
+}
+#brand-list,
+#categories-list {
+  max-height: 264px;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #bcb9df transparent;
+}
+#brand-list {
+  margin-top: 9px;
+}
+#chips {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#chips:not(:empty) {
+  margin-bottom: 20px;
+}
+#chips button {
+  font-size: 13px;
+  padding: 7px 13px;
+  border-radius: 22px;
+  background: #ddd9ff;
+  color: #4426ad;
+  overflow-wrap: anywhere;
+}
+#products-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+#products-grid[aria-busy] {
+  opacity: 0.56;
+}
+#products-grid .product-card a:focus-visible {
+  outline-offset: -4px;
+}
+#products-grid .picture {
+  aspect-ratio: 1.62;
+}
+#products-grid .picture .hardware {
+  width: 67%;
+}
+#products-grid .product-card:hover {
+  box-shadow: 0 8px 20px #26205312;
+}
+#pages {
+  justify-content: center;
+  margin-top: 32px;
+  gap: 8px;
+}
+#pages [aria-current],
+#refine .apply:hover,
+#pages button:enabled:hover,
+#refine #finish {
+  background: #623de4;
+  color: white;
+  opacity: 1;
+}
+#pages button:disabled:not([aria-current]) {
+  cursor: default;
+}
+#toggle-filters,
+#finish {
+  display: none;
+}
+.blank {
+  grid-column: 1/-1;
+  border-radius: 20px;
+  background: #f9f9ff;
+  text-align: center;
+  padding: 64px 20px;
+}
+.blank p {
+  margin: 14px 0;
+  color: var(--light-color);
+}
+@media (max-width: 1090px) {
+  .catalog-layout {
+    grid-template-columns: 230px minmax(0, 1fr);
+    gap: 18px;
+  }
+  #refine {
+    padding: 16px;
+  }
+  #products-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 800px) {
+  .catalog-layout {
+    display: block;
+  }
+  #refine:not(.expanded) {
+    display: none;
+  }
+  #refine {
+    margin-bottom: 20px;
+  }
+  #toggle-filters,
+  #finish {
+    display: block;
+  }
+  #toggle-filters i {
+    margin-right: 6px;
+  }
+  .catalog-head {
+    align-items: stretch;
+    flex-direction: column;
+    margin-bottom: 16px;
+  }
+  #catalog-title {
+    font-size: 28px;
+  }
+  .catalog-tools {
+    justify-content: space-between;
+  }
+  .catalog-tools label {
+    font-size: 0;
+  }
+  .catalog-tools select,
+  #toggle-filters {
+    margin: 0;
+    font-size: 13px;
+    padding: 10px;
+  }
+  #pages button {
+    padding: 9px;
+    font-size: 13px;
+  }
+  #pages {
+    gap: 5px;
+  }
+  #refine label:not([hidden]) {
+    min-height: 42px;
+  }
+  #refine input:not([type="checkbox"]) {
+    font-size: 16px;
+  }
+  #mast #suggestions a {
+    font-size: 12px;
+    gap: 7px;
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+    padding: 8px;
+  }
+  #suggestions small {
+    font-size: 11px;
+  }
+}
