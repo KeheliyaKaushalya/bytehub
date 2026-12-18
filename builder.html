@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>PC Builder | ByteHub</title>
+    <link rel="icon" href="/byte.svg" />
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/store.css" />
+    <link rel="stylesheet" href="/css/builder.css" />
+  </head>
+  <body class="store">
+    <header id="mast"></header>
+    <main class="wrap" id="builder">
+      <div class="crumb"><a href="index.html">Home</a> / PC Builder</div>
+      <div class="bt">
+        <h1>PC Builder</h1>
+        <button id="clearBuild" hidden>Start over</button>
+      </div>
+      <p id="loading" role="status">Loading components…</p>
+      <div id="workbench" hidden>
+        <div id="buildList">
+          <div class="bt">
+            <h2>Your build</h2>
+            <span id="progress"></span>
+          </div>
+          <progress
+            max="7"
+            value="0"
+            aria-label="Core parts selected"
+          ></progress>
+          <div id="choices"></div>
+          <div class="bt total">
+            <span>Parts total</span><strong id="sum"></strong>
+          </div>
+          <button id="transfer" class="primary">
+            <i class="fa fa-shopping-cart"></i> Add selected parts to cart
+          </button>
+          <p role="alert" id="cartError"></p>
+        </div>
+        <div class="picker">
+          <div class="bt">
+            <h2 id="partTitle"></h2>
+            <label><input id="filter" type="checkbox" /> Hide conflicts</label>
+          </div>
+          <div class="bt tools">
+            <input
+              type="search"
+              aria-label="Find a component"
+              placeholder="Search this component…"
+              id="find"
+            /><select id="sort" aria-label="Sort options">
+              <option value="price">Lowest price</option>
+              <option value="high">Highest price</option>
+              <option value="name">Name A–Z</option>
+            </select>
+          </div>
+          <div id="options"></div>
+          <div class="checks">
+            <h2><i class="fa fa-sliders"></i> Compatibility checks</h2>
+            <div id="report" aria-live="polite"></div>
+            <p>
+              Check BIOS support, cooling, connectors and physical fit with the
+              manufacturer before buying. Ratings depend on catalog data.
+            </p>
+          </div>
+          <p id="saved"></p>
+        </div>
+      </div>
+    </main>
+    <footer id="foot"></footer>
+    <script type="module" src="/js/script.js"></script>
+  </body>
+</html>
