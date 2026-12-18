@@ -19,7 +19,7 @@ export function mountShop() {
  <button class="btn btn-primary">Sign in</button><p><a href="forgot-password.html">Forgot password?</a> · <a href="login.html">Sign-in page</a></p><p>New here? <a href="register.html">Create an account</a></p></form></div>
  <div id="auth-user" style="display:none"><h3 id="user-name"></h3><a href="dashboard.html" class="btn">My account</a><a href="orders.html" class="btn">My orders</a><button id="logout-btn" class="btn">Sign out</button></div>
  </div></div>
- <nav class="wrap links"><a href="index.html">Home</a><a href="products.html">All products</a><a href="index.html#Categories">Categories</a><a href="index.html#featured">Featured</a><a href="about.html">About</a><a href="contact.html"><i class="fa fa-headphones"></i> Support</a></nav>`;
+ <nav class="wrap links"><a href="index.html">Home</a><a href="products.html">All products</a><a href="builder.html">PC Builder</a><a href="index.html#Categories">Categories</a><a href="index.html#featured">Featured</a><a href="about.html">About</a><a href="contact.html"><i class="fa fa-headphones"></i> Support</a></nav>`;
   el("foot").innerHTML =
     `<div class="wrap">${brand}<a href="faq.html">FAQ</a><a href="about.html">About</a><a href="contact.html">Contact</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><span>Sri Lanka · LKR</span></div>`;
   if (matchMedia("(min-width: 781px)").matches)
