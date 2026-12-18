@@ -8,7 +8,7 @@ export const slots = {
   case: ["Case", "server", "boards", "clearance"],
   cooler: ["CPU cooler", "snowflake-o", "sockets"],
 };
-const fields = {
+export const fields = {
   socket: "CPU socket",
   memory: "Memory types (e.g. DDR4, DDR5)",
   size: "Board size (e.g. Micro-ATX)",
