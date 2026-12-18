@@ -1,87 +1,176 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Dashboard - ByteHub</title>
-    <link rel="stylesheet" type="text/css" href="css/style.css">
-    <link rel="icon" href="/byte.svg">
-</head>
-<body>
-    <!--Header section-->
-    <header class="header">
-        <a href="index.html" class="logo"><i class="fa fa-desktop" aria-hidden="true"></i>ByteHub</a>
-
-        <nav class="navbar">
-            <a href="index.html">Home</a>
-            <a href="products.html">Products</a>
-            <a href="about.html">About</a>
-            <a href="contact.html">Contact</a>
-        </nav>
-
-        <div class="icons">
-            <div class="fa fa-bars" id="menu-btn"></div>
-            <div class="fa fa-sign-out" id="admin-logout-btn"></div>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Store overview | ByteHub Admin</title>
+    <link rel="icon" href="/byte.svg" />
+    <link rel="stylesheet" href="/css/admin.css" />
+  </head>
+  <body>
+    <aside>
+      <a class="brand" href="admin.html"
+        ><img src="/byte.svg" alt="" />Byte<span>Hub</span></a
+      >
+      <nav aria-label="Administration">
+        <a href="#overview" id="dashLink"
+          ><i class="fa fa-th-large"></i>Overview</a
+        >
+        <a href="#inventory" id="stockLink"
+          ><i class="fa fa-cubes"></i>Inventory <b id="badge"></b
+        ></a>
+        <a href="admin-orders.html"><i class="fa fa-truck"></i>Orders</a>
+        <a href="admin-products.html"
+          ><i class="fa fa-shopping-bag"></i>Products</a
+        >
+        <a href="admin-categories.html"><i class="fa fa-tags"></i>Categories</a>
+        <a href="admin-users.html"><i class="fa fa-users"></i>Users</a>
+        <a href="admin-faqs.html"><i class="fa fa-question-circle"></i>FAQs</a>
+      </nav>
+      <button id="logout"><i class="fa fa-sign-out"></i> Sign out</button>
+    </aside>
+    <main>
+      <header>
+        <span>Store administration</span
+        ><a href="index.html"
+          >Visit store <i class="fa fa-external-link"></i
+        ></a>
+      </header>
+      <div class="line heading">
+        <h1 id="title">Overview</h1>
+        <div class="actions">
+          <select id="period" aria-label="Sales period">
+            <option value="7">Last 7 days</option>
+            <option value="30" selected>Last 30 days</option>
+            <option value="90">Last 90 days</option>
+          </select>
+          <button id="reload" aria-label="Refresh data">
+            <i class="fa fa-refresh"></i>
+          </button>
         </div>
-    </header>
-
-    <!-- Admin Dashboard -->
-    <div class="dashboard-grid">
-        <div class="dashboard-sidebar">
-            <h3>Admin Panel</h3>
-            <a href="admin.html" class="active"><i class="fa fa-dashboard"></i> Dashboard</a>
-            <a href="admin-products.html"><i class="fa fa-shopping-bag"></i> Products</a>
-            <a href="admin-categories.html"><i class="fa fa-tags"></i> Categories</a>
-            <a href="admin-users.html"><i class="fa fa-users"></i> Users</a>
-            <a href="admin-orders.html"><i class="fa fa-truck"></i> Orders</a>
-            <a href="admin-faqs.html"><i class="fa fa-question-circle"></i> FAQs</a>
+      </div>
+      <p role="status" id="notice">Checking admin access…</p>
+      <section id="dashboard" hidden>
+        <div class="metrics">
+          <article class="hero">
+            <span><i class="fa fa-line-chart"></i> Delivered sales</span
+            ><strong id="sales"></strong><small id="delivered"></small>
+          </article>
+          <a href="admin-orders.html"
+            ><span><i class="fa fa-inbox"></i> Pending orders</span
+            ><strong id="pending"></strong><small id="orders"></small
+          ></a>
+          <a href="#low"
+            ><span><i class="fa fa-exclamation-triangle"></i> Low stock</span
+            ><strong id="lowCount"></strong><small id="products"></small
+          ></a>
+          <a href="#out"
+            ><span><i class="fa fa-ban"></i> Out of stock</span
+            ><strong id="outCount"></strong
+            ><small>Review empty items →</small></a
+          >
         </div>
-
-        <div class="dashboard-content">
-            <h2>Admin Dashboard</h2>
-
-            <div class="stats-grid">
-                <div class="stat-card">
-                    <h3>Total Products</h3>
-                    <p id="stat-products">0</p>
-                </div>
-                <div class="stat-card" style="background: linear-gradient(135deg, #1565C0, #1976D2);">
-                    <h3>Total Users</h3>
-                    <p id="stat-users">0</p>
-                </div>
-                <div class="stat-card" style="background: linear-gradient(135deg, #D32F2F, #F44336);">
-                    <h3>Total Orders</h3>
-                    <p id="stat-orders">0</p>
-                </div>
-                <div class="stat-card" style="background: linear-gradient(135deg, #E65100, #FF9800);">
-                    <h3>Delivered revenue</h3>
-                    <p id="stat-revenue">Rs.0</p>
-                </div>
+        <div class="grid">
+          <article>
+            <div class="line">
+              <h2>Delivered order value</h2>
+              <small>LKR</small>
             </div>
-
-            <h3 style="font-size: 2rem; margin-bottom: 2rem;">Recent Orders</h3>
-            <div id="recent-orders" class="table-container">
-                <!-- Loaded dynamically -->
+            <p id="average"></p>
+            <div id="graph"></div>
+            <details>
+              <summary>Daily values · Colombo time</summary>
+              <div id="values"></div>
+            </details>
+          </article>
+          <article>
+            <div class="line">
+              <h2>Stock alerts</h2>
+              <a href="#alerts">View all</a>
             </div>
-
-            <h3 style="font-size: 2rem; margin: 2rem 0;">Quick Actions</h3>
-            <div style="display: flex; flex-wrap: wrap; gap: 1rem;">
-                <a href="admin-products.html" class="btn btn-primary"><i class="fa fa-shopping-bag"></i> Manage Products</a>
-                <a href="admin-orders.html" class="btn btn-primary"><i class="fa fa-truck"></i> Process Orders</a>
-                <a href="admin-categories.html" class="btn btn-primary"><i class="fa fa-tags"></i> Categories</a>
-                <a href="admin-users.html" class="btn btn-primary"><i class="fa fa-users"></i> Manage Users</a>
+            <div id="alertsList"></div>
+          </article>
+          <article>
+            <div class="line">
+              <h2>Recent orders</h2>
+              <a href="admin-orders.html">Manage orders</a>
             </div>
+            <div id="recent"></div>
+          </article>
+          <article>
+            <h2>Top products by sales</h2>
+            <div id="leaders"></div>
+          </article>
         </div>
-    </div>
-
-    <!--Footer Section-->
-    <section class="Footer">
-        <div class="credit">
-            <p>&copy; 2024 ByteHub Admin Panel. All Rights Reserved.</p>
+        <footer>
+          <span
+            >Delivery date is used when recorded. Older orders use their
+            creation date. Delivered sales do not confirm payment.</span
+          ><a href="admin-users.html" id="users"></a>
+        </footer>
+      </section>
+      <section id="inventory" hidden>
+        <article>
+          <div class="line filters">
+            <input
+              type="search"
+              id="term"
+              placeholder="Search products or categories"
+              aria-label="Search inventory"
+            /><select id="bucket" aria-label="Stock level">
+              <option value="all">All products</option>
+              <option value="alerts">All stock alerts</option>
+              <option value="low">Low stock</option>
+              <option value="out">Out of stock</option>
+              <option value="healthy">In stock above threshold</option>
+            </select>
+            <a href="admin-products.html">Manage products</a>
+          </div>
+          <p>
+            Low stock starts at the reorder point. Select a product to update
+            its count or review recent changes.
+          </p>
+          <div id="items"></div>
+          <div class="line">
+            <span id="range"></span>
+            <div class="actions">
+              <button id="prev">Previous</button><button id="next">Next</button>
+            </div>
+          </div>
+        </article>
+      </section>
+    </main>
+    <dialog id="editor" aria-labelledby="editTitle">
+      <form id="adjust">
+        <h2 id="editTitle"></h2>
+        <p id="original"></p>
+        <label
+          >New stock quantity<input
+            id="qty"
+            required
+            type="number"
+            min="0"
+            max="2147483647"
+            step="1"
+        /></label>
+        <label
+          >Reorder point<input
+            id="point"
+            required
+            type="number"
+            min="0"
+            max="2147483647"
+            step="1"
+        /></label>
+        <p id="feedback" role="alert"></p>
+        <div class="actions">
+          <button id="cancel" type="button">Cancel</button
+          ><button id="save">Save changes</button>
         </div>
-    </section>
-
-    <script type="module" src="/js/script.js"></script>
+        <h3>Recent changes</h3>
+        <div id="history"></div>
+      </form>
+    </dialog>
     <script type="module" src="/js/admin.js"></script>
-</body>
+  </body>
 </html>
