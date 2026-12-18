@@ -1,37 +1,77 @@
-# ByteHub | Phase 2
+# ByteHub | Phase 5
 
-The navy and violet storefront uses Vite and Supabase. It includes shared navigation, a category shelf, a featured collection, a filterable product catalog, product details and a responsive cart. The original React category editor and existing order and admin tools remain available.
+ByteHub is a PC hardware storefront with a responsive Vite frontend, React and TypeScript account pages, and Supabase Auth and PostgreSQL. The storefront includes a category shelf, featured products, search, sorting and stock filters. The administration pages manage products, categories, orders, users and FAQs.
 
-## Upgrading from Phase 1
+## Upgrade from Phase 4
 
-Keep both project folders side by side. Open PowerShell inside ByteHub-Phase-2, where package.json is located. Adjust the first path if your previous folder has a different name.
+Apply the Phase 5 patch to the existing repository. Run the full contents of `supabase/migrations/004_checkout.sql` once in the same project's SQL Editor after migrations 001–003. The script preserves existing orders. It makes the old checkout function internal, so deploy the updated storefront with the migration. Earlier clients cannot place orders after the change. No new credentials or packages are required.
 
-```powershell
-Copy-Item ..\ByteHub-Phase-1\.env .env
-npm ci
-npm run dev
+### Shopping and fulfillment
+
+- Guests can edit the cart and sign in at checkout. The existing merge reconciles browser items against current inventory. Stock is reserved only when the order is placed.
+- Customers review the recipient, Sri Lankan phone number, delivery address, optional instructions, quantities and total before submitting. Saved addresses can be copied and edited for a single order. The original profile and address book stay unchanged. New orders store the contact and delivery details used at checkout.
+- The defaults are free delivery and cash on delivery in LKR. No online funds are collected. Confirm those business terms before launch. A delivered order does not prove cash collection.
+- A transaction checks prices, quantities and stock. A repeated submission with the same customer and request ID returns the existing order. If the response is lost, check My orders before retrying. Refresh a changed cart and review the new amount.
+- Customers can cancel their own pending orders. Staff can cancel pending or processing orders. Cancellation restores inventory once for products that still exist. Fulfillment proceeds from pending to processing, shipped and delivered. Staff can enter an optional carrier reference when shipping. No courier integration or refund processing is included.
+- Order history displays the recorded information for new orders. Older records may lack recipient details. Existing admin tools continue to use profile information as a fallback for older name and phone fields.
+
+### Check the update
+
+Run the local checks below, including `node tests/checkout.mjs`. In staging, use two test accounts. Place a small order with one account and verify stock, the order receipt and delivery details. Check that the other customer cannot access it. Cancel the pending order, then verify inventory. Place a second test order, advance it from the admin page and confirm customer cancellation disappears after processing.
+
+
+## Previous upgrade from Phase 3 to Phase 4
+
+With the Phase 4 patch applied, run `supabase/migrations/003_catalog.sql` in the existing project SQL Editor. Use the full file in one query. Keep your existing .env and catalog. No dependency changes are required. Restart Vite and open /products.html.
+
+The migration adds an optional brand, fills it for unchanged original sample names and IDs, and creates the search_catalog function. Existing non-null brands are preserved. Use Admin panel > Products > Edit to set the brand on other products. If you import the demo catalog later, rerun migration 003 to fill missing sample brands.
+
+Search uses literal, case-insensitive words across model names, brands, descriptions and categories. Every word must match. The header shows up to five suggestions after two characters. Use the arrow keys and Enter to open a product or Escape to dismiss. A new header search starts with fresh filters.
+
+Select any number of categories or brands. Options within one group are alternatives. Different groups apply together. Minimum and maximum prices are inclusive. The URL records active filters, search, sort and page. Each page contains up to 12 products. Results are read under the caller's row-level policies. The implementation scans matching catalog text and counts exact results. Benchmark larger inventories before deploying at scale.
+
+## Earlier upgrade from Phase 2 to Phase 3
+
+Keep the existing Git repository, dependencies and local .env. This update contains only changed files. Review local changes before applying it. No existing tables, products, accounts or orders need to be deleted.
+
+1. In the existing Supabase SQL Editor, run the full contents of `supabase/migrations/002_accounts.sql` once. It requires migration 001. The transaction creates a private address book and a new order address field. Earlier orders have no snapshot. Do not rerun 001 or the catalog.
+2. Under Authentication > URL Configuration, allow the exact return URLs below. Use the actual Vite origin if yours differs. Retain the production Site URL for a deployed site and add the production HTTPS equivalents. For an exclusively local development project set Site URL to `http://localhost:5173`.
+3. Enable the email provider and Confirm email to require registration verification. Use the standard Supabase confirmation and recovery links. Custom templates must preserve the requested redirect. Configure production email delivery before opening signups to customers.
+4. Run `npm run dev -- --port 5173 --strictPort` and open `http://localhost:5173/login.html`. Stop another local Vite process first if it uses port 5173.
+
+```text
+http://localhost:5173/verify.html
+http://localhost:5173/reset-password.html
 ```
 
-Open the local URL printed by Vite. Your existing Supabase database already contains the catalog. No SQL changes are needed. Stop any other Vite server before using the same port. Keep the local environment file out of Git.
+## Customer accounts
 
-Product images supplied through the admin dashboard take priority. The bundled hardware illustrations are representative category images for the original seeded icons. Replace them with verified product photography before commercial use. The catalog filters and sorts the returned rows in the browser. Server pagination for larger inventory is deferred.
+- The Account dropdown supports quick login and links to the full sign-in, signup and recovery pages. Sign-up and password changes use a 10-character minimum in the UI. Configure the corresponding policy in Supabase Auth for server enforcement.
+- The dashboard shows recent orders, delivered order value and access to profile, addresses and security. Admin navigation follows the database profile. Database permissions enforce access.
+- Save a named address and choose Use for delivery. This copies it to the profile for checkout. Editing or deleting a saved entry leaves that checkout copy unchanged. Select a replacement or use Clear address. New orders require an address at checkout. Customers can use the profile copy or supply a different one.
+- Order history includes filtering, item totals, status progress and the admin-entered tracking reference. Staff supply carrier references manually.
+- Change password verifies the current password. Reset links use a separate in-memory session. After following the link, complete the reset in that tab without refreshing. Request a new link if the page is closed. Sign out other devices revokes their ability to refresh. Existing access tokens may be valid until expiry.
 
 ## Local checks
 
-Run after npm ci. Tested with Node 24.
+The project was tested with Node 24. Run these commands from the project root. Existing Phase 2 installations can reuse node_modules.
 
 ```powershell
+npm ci
 npm test
 npx playwright install chromium
 npm run test:browser
 npm run test:store
+node tests/accounts.mjs
+node tests/checkout.mjs
+npm run build
 ```
 
-These checks work without a Supabase account. The database tests run the migration in PGlite with simulated Supabase user identities. The browser tests run Chromium with intercepted API requests. They do not test hosted authentication or production infrastructure.
+Database tests run against an isolated PGlite instance. Playwright tests use simulated API responses and test accounts. On a staging project verify the real confirmation email and recovery links, sign in, save a delivery address, place a test order, change the profile address and verify the previous order still displays its original address.
 
 ## New installations only
 
-**Fresh test project** — Create a separate, empty Supabase project. In its SQL Editor, run `supabase/migrations/001_foundation.sql` once before creating users. Then run `supabase/catalog.sql` once for the optional 36-product sample catalog. The migration creates eight tables and an account creation trigger. It does not backfill existing accounts.
+**Fresh test project** — Create a separate, empty Supabase project. In its SQL Editor, run `supabase/migrations/001_foundation.sql` once, then run `supabase/migrations/002_accounts.sql` once before creating users. Configure the email redirects described above. Then run `supabase/catalog.sql` once for the optional 36-product sample catalog. Run `supabase/migrations/003_catalog.sql` after the optional seed, then run `supabase/migrations/004_checkout.sql` once. The foundation migration creates the account trigger. It does not backfill existing accounts.
 
 ## Run against the fresh project
 
@@ -68,4 +108,4 @@ Check that exactly one row changed. Sign in again, open the account menu and cho
 
 Run `npm run build` with the test environment configured and `npm run preview` to inspect the output. Host at the domain root. Rebuild after changing the environment.
 
-Checkout creates a pending order without processing payment. Delivery address snapshots, payment integration, shipment integration, password recovery, newsletter delivery and production abuse controls are outstanding. Tracking references are local test values. Some existing marketing images and links are external or placeholders. The cart uses the latest saved quantity when two tabs edit the same line. Checkout checks the displayed quantities and prices against locked database rows. Validate with a hosted staging project before deployment.
+Checkout creates a pending order without processing payment. Payment integration, shipment integration, newsletter delivery and production abuse controls are outstanding. Tracking references are entered by staff. Some existing marketing images and links are external or placeholders. The cart uses the latest saved quantity when two tabs edit the same line. Checkout checks the displayed quantities and prices against locked database rows. Validate with a hosted staging project before deployment.
