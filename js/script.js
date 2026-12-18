@@ -1,3 +1,4 @@
+import { editSpecs } from "./parts";
 import { updatePurchase } from "./checkout";
 import { supabase } from "./client";
 import { mountShop, home, catalog, artwork } from "./store";
@@ -375,7 +376,38 @@ function loadPageContent() {
   const path = window.location.pathname;
   if (path.includes("admin")) return;
 
-  if (path.includes("products.html")) {
+  if (path.endsWith("/builder.html")) {
+    import("./builder").then(({ mountBuilder }) =>
+      mountBuilder(artwork, async (rows) => {
+        if (busy || syncFailed) throw Error("Reload to sync the cart.");
+        busy = true;
+        try {
+          if (currentUser) {
+            const parts = rows.map((p) => ({
+              id: p.id,
+              slot: p.builder_slot,
+              price: p.price,
+              specs: p.builder_specs,
+            }));
+            await supabase.rpc("add_build", { parts }).throwOnError();
+          } else {
+            const saved = JSON.parse(localStorage.getItem("cart") || "[]");
+            const next = new Map(saved.map((line) => [line.id, line]));
+            for (const row of rows) {
+              const qty = Number(next.get(row.id)?.quantity || 0) + 1;
+              if (!Number.isSafeInteger(qty) || qty > row.stock_quantity)
+                throw Error("Stock exceeded");
+              next.set(row.id, productLine(row, qty));
+            }
+            localStorage.setItem("cart", JSON.stringify([...next.values()]));
+          }
+          location.assign("cart.html");
+        } finally {
+          busy = false;
+        }
+      }),
+    );
+  } else if (path.includes("products.html")) {
     catalog(addToCart);
   } else if (path.includes("product-detail.html")) {
     loadProductDetail();
@@ -653,6 +685,7 @@ function showProductModal(productId = null) {
                         <input type="checkbox" id="prod-featured"> Featured Product
                     </label>
                 </div>
+                <div class="form-group" id="part-fields"></div>
                 <button type="submit" id="prod-submit" class="btn btn-primary">${isEdit ? "Update" : "Add"} Product</button>
             </form>
         </div>
@@ -663,6 +696,9 @@ function showProductModal(productId = null) {
   const form = document.getElementById("product-form");
   const submitBtn = document.getElementById("prod-submit");
   const submitLabel = submitBtn.textContent;
+  const fields = form.querySelector("#part-fields");
+  let getSpecs = editSpecs(fields);
+  if (isEdit) submitBtn.disabled = true;
 
   // Load categories first, then (when editing) the product, so the saved
   // category can be selected in the dropdown.
@@ -700,6 +736,8 @@ function showProductModal(productId = null) {
       return;
     }
 
+    getSpecs = editSpecs(fields, product);
+    submitBtn.disabled = false;
     document.getElementById("prod-name").value = product.name || "";
     document.getElementById("prod-brand").value = product.brand || "";
     document.getElementById("prod-desc").value = product.description || "";
@@ -743,6 +781,7 @@ function showProductModal(productId = null) {
     }
 
     const productData = {
+      ...getSpecs(),
       brand: document.getElementById("prod-brand").value.trim() || null,
       name: name,
       description: document.getElementById("prod-desc").value.trim(),
