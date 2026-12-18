@@ -1,3 +1,4 @@
+import { updatePurchase } from "./checkout";
 import { supabase } from "./client";
 import { mountShop, home, catalog, artwork } from "./store";
 import "font-awesome/css/font-awesome.min.css";
@@ -20,7 +21,30 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   // Check authentication status
   busy = true;
+  if (location.pathname.endsWith("/reset-password.html")) {
+    document.getElementById("login-btn")?.remove();
+    return;
+  }
   await checkAuth();
+  const originalId = currentUser?.id;
+  supabase.auth.onAuthStateChange((event, session) => {
+    if (
+      event === "SIGNED_OUT" &&
+      originalId &&
+      !document.getElementById("member")
+    )
+      location.replace("login.html");
+    if (
+      event === "SIGNED_IN" &&
+      session?.user.id !== currentUser?.id &&
+      !signingIn &&
+      !document.getElementById("member")
+    )
+      location.reload();
+  });
+  window.addEventListener("pageshow", (e) => {
+    if (e.persisted) location.reload();
+  });
 
   // Load cart
   await loadCart();
@@ -129,6 +153,7 @@ function showGuestUI() {
   if (userDiv) userDiv.style.display = "none";
 }
 
+let signingIn = false;
 async function handleLogin(e) {
   e.preventDefault();
 
@@ -146,10 +171,12 @@ async function handleLogin(e) {
     return;
   }
 
+  signingIn = true;
   const { data, error } = await supabase.auth.signInWithPassword({
     email,
     password,
   });
+  signingIn = false;
 
   if (error) {
     showAlert(error.message, "error");
@@ -161,11 +188,11 @@ async function handleLogin(e) {
   showAuthenticatedUI();
   await loadCart();
   loginDropdown?.classList.remove("active");
-  showAlert("Login successful!", "success");
+  location.reload();
 }
 
 async function handleLogout() {
-  const { error } = await supabase.auth.signOut();
+  const { error } = await supabase.auth.signOut({ scope: "local" });
 
   if (error) {
     showAlert(error.message, "error");
@@ -177,56 +204,9 @@ async function handleLogout() {
 
   location.replace("index.html");
 }
-async function handleRegister(e) {
-  e.preventDefault();
-
-  const fullName = document.getElementById("reg-name").value;
-  const email = document.getElementById("reg-email").value;
-  const password = document.getElementById("reg-password").value;
-  const confirmPassword = document.getElementById("reg-confirm-password").value;
-  const phone = document.getElementById("reg-phone")?.value || "";
-  const address = document.getElementById("reg-address")?.value || "";
-
-  // Validation
-  if (!fullName || fullName.length < 2) {
-    showAlert("Please enter your full name", "error");
-    return;
-  }
-
-  if (!validateEmail(email)) {
-    showAlert("Please enter a valid email address", "error");
-    return;
-  }
-
-  if (password.length < 6) {
-    showAlert("Password must be at least 6 characters", "error");
-    return;
-  }
-
-  if (password !== confirmPassword) {
-    showAlert("Passwords do not match", "error");
-    return;
-  }
-
-  // Register user
-  const { data, error } = await supabase.auth.signUp({
-    email,
-    password,
-    options: { data: { full_name: fullName, phone, address } },
-  });
-  if (error) return showAlert(error.message, "error");
-  showAlert(
-    data.session
-      ? "Registration successful"
-      : "Check your email to confirm your account",
-  );
-  setTimeout(() => {
-    window.location.href = "index.html";
-  }, 2000);
-}
-
 // Cart Functions
 let cart = [];
+let syncFailed = false;
 let busy = false;
 function refreshCart() {
   renderCart();
@@ -245,6 +225,7 @@ function productLine(p, quantity) {
 }
 
 async function loadCart() {
+  syncFailed = false;
   cart = [];
   try {
     let guest = [];
@@ -310,6 +291,7 @@ async function loadCart() {
         showAlert("Some items were unavailable. Review your cart.", "error");
     }
   } catch {
+    syncFailed = true;
     showAlert("Cart sync failed. Reload to retry.", "error");
   }
   refreshCart();
@@ -318,6 +300,8 @@ async function loadCart() {
 async function changeCart(id, value, add = false) {
   if (busy) return;
   busy = true;
+  const layout = document.getElementById("layout");
+  if (layout) layout.inert = true;
   try {
     const old = cart.find((x) => x.id === id);
     const qty = add ? (old?.quantity || 0) + value : value;
@@ -357,6 +341,7 @@ async function changeCart(id, value, add = false) {
   } catch {
     showAlert("Cart change failed. Reload and try again.", "error");
   } finally {
+    if (layout) layout.inert = false;
     busy = false;
   }
 }
@@ -370,32 +355,6 @@ function updateCartQuantity(id, qty) {
   return changeCart(id, qty);
 }
 
-async function handleCheckout() {
-  if (!currentUser) {
-    loginDropdown?.classList.add("active");
-    document.getElementById("login-email")?.focus();
-    return showAlert("Sign in to place your order", "error");
-  }
-  if (
-    busy ||
-    !cart.length ||
-    !confirm("Place this order? No online payment will be taken.")
-  )
-    return;
-  busy = true;
-  try {
-    const expected = Object.fromEntries(
-      cart.map((x) => [x.id, [x.quantity, x.price]]),
-    );
-    await supabase.rpc("checkout_cart", { expected }).throwOnError();
-    location.assign("orders.html");
-  } catch {
-    await loadCart();
-    showAlert("Check your orders and updated cart before retrying.", "error");
-  } finally {
-    busy = false;
-  }
-}
 function renderCart() {
   const counter = document.getElementById("count");
   if (counter)
@@ -426,12 +385,6 @@ function loadPageContent() {
     loadCartPage();
   } else if (path.includes("faq.html")) {
     loadFAQs();
-  } else if (path.includes("dashboard.html")) {
-    loadDashboard();
-  } else if (path.includes("orders.html")) {
-    loadOrders();
-  } else if (path.includes("register.html")) {
-    setupRegistration();
   } else if (path.includes("contact.html")) {
     setupContactForm();
   }
@@ -457,6 +410,12 @@ async function loadProductDetail() {
     return;
   }
 
+  const brand = document.getElementById("product-brand");
+  if (brand && product.brand) {
+    brand.textContent = product.brand;
+    brand.href =
+      "products.html?brand=" + encodeURIComponent(product.brand.toLowerCase());
+  }
   document.title = `${product.name} - ByteHub`;
 
   const imageEl = document.getElementById("product-image");
@@ -502,11 +461,21 @@ function loadCartPage() {
 
 function updateCartPageUI() {
   const container = document.getElementById("cart-items-list");
-  const summaryItems = document.getElementById("summary-items");
-  const summaryTotal = document.getElementById("summary-total");
 
   if (!container) return;
-
+  updatePurchase(
+    cart,
+    currentUser,
+    () => {
+      loginDropdown?.classList.add("active");
+      document.getElementById("login-email")?.focus();
+    },
+    () => {
+      cart = [];
+      renderCart();
+    },
+    syncFailed,
+  );
   if (cart.length === 0) {
     container.innerHTML =
       '<div class="empty-state"><i class="fa fa-shopping-cart"></i><h3>Your cart is empty</h3><p>Add some products to get started</p><a href="products.html" class="btn">Browse Products</a></div>';
@@ -515,25 +484,24 @@ function updateCartPageUI() {
   }
 
   let html = "";
-  let subtotal = 0;
 
   cart.forEach((item) => {
     const itemTotal = item.price * item.quantity;
-    subtotal += itemTotal;
 
     html += `
             <div class="cart-item">
                 <div class="thumb"></div>
                 <div class="cart-item-info">
-                    <h3>${escapeHtml(item.name)}</h3>
-                    <p class="price">Rs.${item.price.toLocaleString()}/-</p>
+                    <h3><a href="product-detail.html?id=${item.id}">${escapeHtml(item.name)}</a></h3>
+                    <p class="price">Rs. ${item.price.toLocaleString("en-US")} each</p>
+                    <small class="${item.stock < item.quantity ? "short" : ""}">${item.stock === 0 ? "Out of stock" : item.stock < item.quantity ? "Only " + item.stock + " available" : "In stock"}</small>
                 </div>
                 <div class="quantity-control">
-                    <button onclick="updateCartQuantity('${item.id}', ${item.quantity - 1})">-</button>
+                    <button ${item.quantity === 1 ? "disabled" : ""} aria-label="Decrease quantity" onclick="updateCartQuantity('${item.id}', ${Math.min(item.quantity - 1, item.stock) || item.quantity - 1})">-</button>
                     <span>${item.quantity}</span>
-                    <button onclick="updateCartQuantity('${item.id}', ${item.quantity + 1})">+</button>
+                    <button aria-label="Increase quantity" onclick="updateCartQuantity('${item.id}', ${item.quantity + 1})">+</button>
                 </div>
-                <p class="item-total" style="font-size: 1.6rem; font-weight: bold; min-width: 15rem; text-align: right;">Rs.${itemTotal.toLocaleString()}/-</p>
+                <p class="item-total">Rs. ${itemTotal.toLocaleString("en-US", { maximumFractionDigits: 2 })}</p>
                 <button aria-label="Remove from cart" onclick="removeFromCart('${item.id}')" class="btn btn-danger" style="padding: 0.5rem 1rem;"><i class="fa fa-trash"></i></button>
             </div>
         `;
@@ -544,16 +512,6 @@ function updateCartPageUI() {
   container
     .querySelectorAll(".thumb")
     .forEach((node, i) => node.append(artwork(cart[i].image, cart[i].name)));
-  if (summaryItems)
-    summaryItems.textContent = cart.reduce((n, row) => n + row.quantity, 0);
-  if (summaryTotal)
-    summaryTotal.textContent = `Rs.${subtotal.toLocaleString()}/-`;
-
-  document.getElementById("cart-summary-container")?.classList.remove("hidden");
-  const checkoutBtn = document.getElementById("checkout-btn");
-  if (checkoutBtn) {
-    checkoutBtn.onclick = handleCheckout;
-  }
 }
 
 // Load FAQs
@@ -591,120 +549,6 @@ function toggleFAQ(index) {
   }
 }
 
-// Dashboard
-async function loadDashboard() {
-  if (!currentUser) {
-    window.location.href = "index.html";
-    return;
-  }
-
-  const nameEl = document.getElementById("user-full-name");
-  const emailEl = document.getElementById("user-email");
-  const phoneEl = document.getElementById("user-phone");
-  const addressEl = document.getElementById("user-address");
-
-  if (nameEl) nameEl.value = currentUser.profile?.full_name || "";
-  if (emailEl) emailEl.value = currentUser.email;
-  if (phoneEl) phoneEl.value = currentUser.profile?.phone || "";
-  if (addressEl) addressEl.value = currentUser.profile?.address || "";
-
-  // Profile form
-  const profileForm = document.getElementById("profile-form");
-  if (profileForm) {
-    profileForm.onsubmit = async (e) => {
-      e.preventDefault();
-
-      const { error } = await supabase
-        .from("user_profiles")
-        .update({
-          full_name: nameEl.value,
-          phone: phoneEl.value,
-          address: addressEl.value,
-        })
-        .eq("id", currentUser.id);
-
-      if (error) {
-        showAlert("Error updating profile", "error");
-      } else {
-        showAlert("Profile updated successfully", "success");
-      }
-    };
-  }
-}
-
-// Load Orders
-async function loadOrders() {
-  if (!currentUser) {
-    window.location.href = "index.html";
-    return;
-  }
-
-  const container = document.getElementById("orders-container");
-  if (!container) return;
-
-  const { data: orders, error } = await supabase
-    .from("orders")
-    .select("*, order_items(*)")
-    .eq("user_id", currentUser.id)
-    .order("created_at", { ascending: false });
-
-  if (error || !orders) {
-    container.innerHTML = "<p>Error loading orders</p>";
-    return;
-  }
-
-  if (orders.length === 0) {
-    container.innerHTML =
-      '<div class="empty-state"><i class="fa fa-shopping-bag"></i><h3>No orders yet</h3><p>Start shopping to see your orders here</p><a href="products.html" class="btn">Shop Now</a></div>';
-    return;
-  }
-
-  let html = "";
-  orders.forEach((order) => {
-    const statusClass = `status-${order.status}`;
-    const date = new Date(order.created_at).toLocaleDateString();
-
-    html += `
-            <div style="background: #f9f9f9; padding: 1.5rem; border-radius: .5rem; margin-bottom: 1.5rem;">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-                    <div>
-                        <h3 style="font-size: 1.8rem;">Order #${order.id.substring(0, 8).toUpperCase()}</h3>
-                        <p style="font-size: 1.4rem; color: var(--light-color);">${date}</p>
-                    </div>
-                    <span class="status-badge ${statusClass}">${order.status.toUpperCase()}</span>
-                </div>
-                <div style="margin-bottom: 1rem;">
-                    ${order.order_items
-                      .map(
-                        (item) => `
-                        <div style="display: flex; justify-content: space-between; padding: .5rem 0; font-size: 1.4rem;">
-                            <span>${escapeHtml(item.product_name)} x ${item.quantity}</span>
-                            <span>Rs.${(item.unit_price * item.quantity).toLocaleString()}/-</span>
-                        </div>
-                    `,
-                      )
-                      .join("")}
-                </div>
-                <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #ddd; padding-top: 1rem;">
-                    <strong style="font-size: 1.6rem;">Total: Rs.${parseFloat(order.total_amount).toLocaleString()}/-</strong>
-                    ${order.tracking_number ? `<p style="font-size: 1.4rem;">Tracking: ${escapeHtml(order.tracking_number)}</p>` : ""}
-                </div>
-            </div>
-        `;
-  });
-
-  container.innerHTML = html;
-}
-
-// Registration Form Setup
-function setupRegistration() {
-  const regForm = document.getElementById("registration-form");
-  if (regForm) {
-    regForm.onsubmit = handleRegister;
-  }
-}
-
-// Contact Form
 function setupContactForm() {
   const contactForm = document.getElementById("contact-form");
   if (contactForm) {
@@ -777,6 +621,10 @@ function showProductModal(productId = null) {
                 <div class="form-group">
                     <label>Product Name</label>
                     <input type="text" id="prod-name" required>
+                </div>
+                <div class="form-group">
+                    <label for="prod-brand">Brand (optional)</label>
+                    <input type="text" id="prod-brand" maxlength="60" placeholder="e.g. Corsair">
                 </div>
                 <div class="form-group">
                     <label>Description</label>
@@ -853,6 +701,7 @@ function showProductModal(productId = null) {
     }
 
     document.getElementById("prod-name").value = product.name || "";
+    document.getElementById("prod-brand").value = product.brand || "";
     document.getElementById("prod-desc").value = product.description || "";
     document.getElementById("prod-price").value = product.price;
     document.getElementById("prod-image").value = product.image_url || "";
@@ -894,6 +743,7 @@ function showProductModal(productId = null) {
     }
 
     const productData = {
+      brand: document.getElementById("prod-brand").value.trim() || null,
       name: name,
       description: document.getElementById("prod-desc").value.trim(),
       price: price,
