@@ -166,12 +166,16 @@ try {
   await page.getByText("Add New Product").click();
   await page.fill("#prod-name", "New drive");
   await page.fill("#prod-brand", "Example");
+  await page.selectOption("#part-type", "ssd");
+  await page.fill("#spec-drive", "NVMe");
   await page.fill("#prod-price", "1500");
   await page.fill("#prod-stock", "3");
   await page.selectOption("#prod-category", "123");
   await page.click("#prod-submit");
   await page.getByText("New drive").waitFor();
   assert.equal(inventory[1].brand, "Example");
+  assert.equal(inventory[1].builder_slot, "ssd");
+  assert.deepEqual(inventory[1].builder_specs, { drive: "NVMe" });
   page.once("dialog", (dialog) => dialog.accept());
   await page
     .locator("tr")
