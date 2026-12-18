@@ -1,67 +1,19 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Account - ByteHub</title>
-    <link rel="stylesheet" type="text/css" href="css/style.css">
-    <link rel="icon" href="/byte.svg">
-<link rel="stylesheet" href="/css/store.css">
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="referrer" content="no-referrer">
+ <title>My account · ByteHub</title>
+ <link rel="icon" href="/byte.svg">
+ <link rel="stylesheet" href="/css/style.css">
+ <link rel="stylesheet" href="/css/store.css">
+ <link rel="stylesheet" href="/css/account.css">
 </head>
 <body class="store">
-<header id="mast"></header>
-
-
-    <!-- Dashboard -->
-    <div class="dashboard-grid">
-        <div class="dashboard-sidebar">
-            <h3>My Account</h3>
-            <a href="dashboard.html" class="active"><i class="fa fa-user"></i> Profile</a>
-            <a href="orders.html"><i class="fa fa-shopping-bag"></i> My Orders</a>
-            <a href="cart.html"><i class="fa fa-shopping-cart"></i> Shopping Cart</a>
-            <a href="#" id="logout-sidebar"><i class="fa fa-sign-out"></i> Logout</a>
-        </div>
-
-        <div class="dashboard-content">
-            <h2>My Profile</h2>
-
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(25rem, 1fr)); gap: 2rem; margin-bottom: 3rem;">
-                <div class="stat-card">
-                    <h3>Total Orders</h3>
-                    <p id="total-orders">0</p>
-                </div>
-                <div class="stat-card" style="background: linear-gradient(135deg, #1565C0, #1976D2);">
-                    <h3>Total Spent</h3>
-                    <p id="total-spent">Rs.0</p>
-                </div>
-            </div>
-
-            <form id="profile-form">
-                <div class="form-group">
-                    <label for="user-full-name">Full Name</label>
-                    <input type="text" id="user-full-name" placeholder="Enter your name">
-                </div>
-                <div class="form-group">
-                    <label for="user-email">Email Address</label>
-                    <input type="email" id="user-email" disabled>
-                </div>
-                <div class="form-group">
-                    <label for="user-phone">Phone Number</label>
-                    <input type="tel" id="user-phone" placeholder="Enter your phone number">
-                </div>
-                <div class="form-group">
-                    <label for="user-address">Address</label>
-                    <textarea id="user-address" rows="3" placeholder="Enter your address"></textarea>
-                </div>
-                <button type="submit" class="btn btn-primary" style="width: 100%;">Update Profile</button>
-            </form>
-        </div>
-    </div>
-
-    <!--Footer Section-->
-    
-<footer id="foot"></footer>
-<script type="module" src="/js/script.js"></script>
-    <script type="module" src="/js/dashboard.js"></script>
+ <header id="mast"></header>
+ <main id="member" class="wrap" data-page="dashboard"><p role="status">Loading…</p></main>
+ <footer id="foot"></footer>
+ <script type="module" src="/js/dashboard.js"></script>
 </body>
 </html>
