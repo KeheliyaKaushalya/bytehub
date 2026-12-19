@@ -84,7 +84,7 @@ try {
   });
   const go = (path) => page.goto(server.resolvedUrls.local[0] + path);
   await go("products.html");
-  await page.locator(".product-card button").click();
+  await page.locator(".product-card .buy button").click();
   await page.waitForFunction(() => localStorage.cart?.includes("quantity"));
   assert.equal(
     await page.locator(".product-card h3").textContent(),
