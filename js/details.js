@@ -23,19 +23,7 @@ export async function showDetails(p, artwork) {
     });
   choose(0);
   const table = $("attributes").querySelector("dl");
-  const specs = new Map();
-  for (const [key, value] of Object.entries(p.builder_specs || {}))
-    specs.set(
-      fields[key]?.split(" (")[0] || key,
-      ["watts", "minimum"].includes(key)
-        ? value + " W"
-        : ["length", "clearance"].includes(key)
-          ? value + " mm"
-          : value,
-    );
-  for (const [name, value] of Object.entries(p.specifications || {}))
-    specs.set(name, value);
-  if (p.sku) specs.set("SKU", p.sku);
+  const specs = attributes(p);
   for (const [name, value] of specs) {
     const dt = document.createElement("dt"),
       dd = document.createElement("dd");
@@ -71,4 +59,21 @@ export async function showDetails(p, artwork) {
     if (item.id === p.id) link.setAttribute("aria-current", "page");
     panel.append(link);
   }
+}
+
+export function attributes(p) {
+  const specs = new Map();
+  for (const [key, value] of Object.entries(p.builder_specs || {}))
+    specs.set(
+      fields[key]?.split(" (")[0] || key,
+      ["watts", "minimum"].includes(key)
+        ? value + " W"
+        : ["length", "clearance"].includes(key)
+          ? value + " mm"
+          : value,
+    );
+  for (const [name, value] of Object.entries(p.specifications || {}))
+    specs.set(name, value);
+  if (p.sku) specs.set("SKU", p.sku);
+  return specs;
 }
