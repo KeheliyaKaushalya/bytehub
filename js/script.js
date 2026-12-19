@@ -1,7 +1,8 @@
+import { setupShopping, visit } from "./shopping";
 import { showDetails } from "./details";
 import { updatePurchase } from "./checkout";
 import { supabase } from "./client";
-import { mountShop, home, catalog, artwork } from "./store";
+import { mountShop, home, catalog, artwork, cards } from "./store";
 import "font-awesome/css/font-awesome.min.css";
 import "@fontsource/poppins/latin-400.css";
 import "@fontsource/poppins/latin-600.css";
@@ -51,6 +52,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   await loadCart();
 
   busy = false;
+  if (document.getElementById("savedLink"))
+    setupShopping(currentUser, artwork, cards, addToCart);
   // Load page-specific content
   loadPageContent();
 });
@@ -458,6 +461,7 @@ async function loadProductDetail() {
   const addBtn = document.getElementById("add-to-cart-btn");
 
   showDetails(product, artwork);
+  visit(product);
   document.getElementById("quantity").max = product.stock_quantity;
   if (nameEl) nameEl.textContent = product.name;
   if (priceEl)
