@@ -1,0 +1,270 @@
+#savedPage {
+  flex: 1;
+  padding-bottom: 4rem;
+}
+#savedTabs,
+#listInfo,
+.pickActions,
+.reviewLine {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+#savedTabs {
+  border-bottom: 1px solid #cccae6;
+  gap: 2.5rem;
+}
+#savedTabs a {
+  padding: 1.2rem 0;
+  font-weight: 600;
+  color: #545570;
+  border-bottom: 3px solid transparent;
+}
+#savedTabs a[aria-current] {
+  border-color: #7044fa;
+  color: #603cdd;
+}
+#listInfo {
+  justify-content: space-between;
+  margin: 2rem 0;
+  color: #565673;
+  font-size: 1.4rem;
+}
+#savedPage button:not(.buy button),
+#pickTools button,
+.store .product-card .pickActions button,
+#reviews button {
+  border-radius: 1rem;
+  background: #ece9ff;
+  padding: 1rem 1.4rem;
+  color: #5034ac;
+  font-size: 1.3rem;
+  font-weight: 600;
+}
+.pickActions {
+  gap: 0.6rem;
+}
+.store .product-card .pickActions {
+  margin: 0 1.5rem 1.5rem;
+  border-top: 1px solid #e3e2f4;
+  padding-top: 1.1rem;
+}
+.store .product-card .pickActions button,
+.store #savedPage .product-card .pickActions button {
+  flex: 1;
+  padding: 0.85rem 0.4rem;
+  font-size: 1.2rem;
+  white-space: nowrap;
+}
+.pickActions i {
+  margin-right: 0.6rem;
+}
+#pickTools {
+  margin: 1.5rem 0;
+}
+.store .pickActions button[aria-pressed="true"],
+#savedPage .pickActions button[aria-pressed="true"],
+#pickTools button[aria-pressed="true"] {
+  background: #e2dcff;
+  color: #4a28cb;
+  box-shadow: inset 0 0 0 1px #9679fc;
+}
+.store .pickActions button:hover {
+  filter: brightness(0.96);
+}
+.miniRating:not(:empty) {
+  color: #6036c2;
+  margin: -1rem 1.8rem 1rem;
+  font-weight: 600;
+  font-size: 1.3rem;
+}
+#compareTray {
+  position: fixed;
+  bottom: 18px;
+  right: 4vw;
+  background: #252047;
+  color: white;
+  box-shadow: 0 6px 28px #1d124448;
+  padding: 1.1rem 2rem;
+  border-radius: 30px;
+  z-index: 50;
+  font-size: 1.35rem;
+  font-weight: 600;
+}
+#ratingLink {
+  display: inline-block;
+  font-size: 1.4rem;
+  margin: 0.7rem 0;
+}
+.emptySaved {
+  text-align: center;
+  padding: 6rem 2rem;
+  background: #f9f9ff;
+  border-radius: 2rem;
+}
+.emptySaved h2 {
+  margin-bottom: 1.6rem;
+}
+.matrix {
+  overflow: auto;
+  max-height: 76vh;
+  border-radius: 1.6rem;
+  background: #fafaff;
+  border: 1px solid #d1d0ee;
+}
+.matrix table {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+  font-size: 1.4rem;
+  text-align: left;
+}
+.matrix :is(td, th) {
+  padding: 1.5rem;
+  min-width: 210px;
+  max-width: 310px;
+  border-bottom: 1px solid #dfdff4;
+  border-right: 1px solid #dfdff4;
+  overflow-wrap: anywhere;
+}
+.matrix tr th:first-child {
+  background: #e0dff5;
+  position: sticky;
+  left: 0;
+  min-width: 125px;
+  width: 17%;
+  z-index: 1;
+}
+.matrix tr:first-child th {
+  vertical-align: top;
+  background: #181636;
+  color: #eeeefa;
+}
+.matrix a {
+  display: block;
+  color: white;
+  margin-bottom: 1rem;
+}
+.matrix a > * {
+  display: block;
+  background-color: #e7e7fa;
+  margin: 0 0 1rem;
+  border-radius: 1.2rem;
+  width: 105px;
+  aspect-ratio: 1.125;
+  object-fit: contain;
+  mix-blend-mode: normal;
+}
+#savedPage .matrix tr:first-child button {
+  background: transparent;
+  color: #c0b5ff;
+  padding: 0;
+}
+#savedPage .matrix tr:last-child button,
+#reviews .publish {
+  background: #6741e5;
+  color: white;
+}
+#reviews {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  gap: 2rem;
+  margin: 2.5rem 0 4rem;
+}
+#reviews > div {
+  padding: 2.6rem;
+  background: #f9f9ff;
+  border-radius: 1.8rem;
+  overflow-wrap: anywhere;
+}
+#reviews .reviewSummary {
+  background: linear-gradient(140deg, #12132b, #2c225c);
+  color: white;
+}
+.reviewSummary h2 {
+  font-size: 2.1rem;
+}
+.reviewSummary strong,
+.reviewSummary a {
+  display: block;
+  color: #c1b2ff;
+  margin: 1rem 0;
+  font-size: 1.45rem;
+}
+#reviews :is(textarea, select) {
+  display: block;
+  padding: 1.1rem;
+  border-radius: 1rem;
+  background: #f6f5ff;
+  color: #24203d;
+  font-size: 1.4rem;
+  width: 100%;
+  margin: 0.65rem 0 1.2rem;
+  resize: vertical;
+}
+#reviews small {
+  display: block;
+  color: #c9c5eb;
+}
+#reviews button {
+  margin: 1.3rem 0.5rem 0 0;
+}
+.reviewList article {
+  padding: 1.8rem 0;
+  border-bottom: 1px solid #dfdeef;
+}
+.reviewList article:first-child {
+  padding-top: 0;
+}
+.reviewList p {
+  white-space: pre-wrap;
+  margin: 0.8rem 0;
+  color: #50526e;
+}
+.reviewLine b,
+.reviewLine time {
+  font-size: 1.25rem;
+}
+.reviewLine time {
+  margin-left: auto;
+  color: #63627c;
+}
+.reviewStars {
+  color: #6841ed;
+  letter-spacing: 2px;
+  font-size: 1.8rem;
+}
+@media (max-width: 760px) {
+  #reviews {
+    grid-template-columns: 100%;
+  }
+  #savedTabs {
+    gap: 1.4rem;
+    font-size: 1.25rem;
+  }
+  .matrix :is(td, th) {
+    padding: 1rem;
+    min-width: 155px;
+    font-size: 1.25rem;
+  }
+  .matrix tr th:first-child {
+    min-width: 90px;
+  }
+  #reviews > div {
+    padding: 1.8rem;
+  }
+  .store .product-card .pickActions {
+    margin: 0 0.9rem 1rem;
+  }
+  .store .product-card .pickActions button,
+  .store #savedPage .product-card .pickActions button {
+    font-size: 1.15rem;
+  }
+  .pickActions i {
+    display: none;
+  }
+  .miniRating:not(:empty) {
+    margin: 0 1rem 0.8rem;
+  }
+}
