@@ -1,8 +1,26 @@
-# ByteHub | Phase 8
+# ByteHub | Phase 9
 
 ByteHub is a PC hardware storefront with a responsive Vite frontend, React and TypeScript account pages, and Supabase Auth and PostgreSQL. The storefront includes a category shelf, featured products, search, sorting and stock filters. The administration pages manage products, categories, orders, users and FAQs.
 
-## Upgrade from Phase 7
+## Upgrade from Phase 8
+
+Apply the Phase 9 patch and run the entire `supabase/migrations/008_shopping.sql` file once after migrations 001–007. Use the same Supabase project. The new tables start empty. No new keys or packages are needed.
+
+### Saved products
+
+Open Saved in the storefront navigation. Save a specific variant from the home page, catalog or product page. Guest saves stay in this browser. After sign-in, choose Import guest wishlist in Saved to add those products to your account. On shared computers, check whose guest items are in the browser before importing. Signed-in wishlists sync through Supabase and are private to the owner. Saving does not reserve stock.
+
+Compare up to four products. Scroll the comparison horizontally on narrow screens to see prices, availability, ratings and specifications. A dash means a field has no listed value. Recently viewed keeps the last 12 distinct product pages. Comparisons and history use browser storage, separated by guest or signed-in account. They remain on this device across sign-outs. Clear them in their respective tabs on shared computers.
+
+### Reviews and ratings
+
+Buyers can publish a 1–5 rating and optional review of up to 1,200 characters after a delivered order containing that exact product ID. Editing replaces their previous rating. Reviews are public and show a verified buyer label without names or order references. Avoid personal details in the text. Buyers can remove their own reviews. Admins can remove other reviews from the product page. Removing a product deletes its wishlist entries and reviews.
+
+### Staging check
+
+Use a guest browser to save and compare two products. Check the guest import with a test account, then use another account to check isolation. After a test delivery, publish a rating and confirm the public average changes after reload. Verify the other account cannot rate the item before purchasing it. Remove the review. Local browser tests simulate the API with an isolated database and do not modify hosted data.
+
+## Previous upgrade from Phase 7 to Phase 8
 
 Run `supabase/migrations/007_products.sql` once in the existing Supabase SQL Editor after migrations 001–006. It requires Supabase Storage. The transaction adds product fields, uniqueness checks, a revision counter and a public bucket named `bytehub-catalog`. A name collision stops the transaction. Check the existing bucket before proceeding. Do not change a private bucket to public. Deploy the new editor and storefront together after migration.
 
@@ -119,6 +137,7 @@ node tests/checkout.mjs
 node tests/builder.mjs
 node tests/admin.mjs
 node tests/products.mjs
+node tests/shopping.mjs
 npm run build
 ```
 
@@ -126,7 +145,7 @@ Database tests run against an isolated PGlite instance. Playwright tests use sim
 
 ## New installations only
 
-**Fresh test project** — Create a separate, empty Supabase project. In its SQL Editor, run `supabase/migrations/001_foundation.sql` once, then run `supabase/migrations/002_accounts.sql` once before creating users. Configure the email redirects described above. Then run `supabase/catalog.sql` once for the optional 36-product sample catalog. Run `supabase/migrations/003_catalog.sql` after the optional seed, then run `supabase/migrations/004_checkout.sql`, `supabase/migrations/005_builder.sql`, `supabase/migrations/006_admin.sql` and `supabase/migrations/007_products.sql` in order. The foundation migration creates the account trigger. It does not backfill existing accounts.
+**Fresh test project** — Create a separate, empty Supabase project. In its SQL Editor, run `supabase/migrations/001_foundation.sql` once, then run `supabase/migrations/002_accounts.sql` once before creating users. Configure the email redirects described above. Then run `supabase/catalog.sql` once for the optional 36-product sample catalog. Run `supabase/migrations/003_catalog.sql` after the optional seed, then run `supabase/migrations/004_checkout.sql`, `supabase/migrations/005_builder.sql`, `supabase/migrations/006_admin.sql`, `supabase/migrations/007_products.sql` and `supabase/migrations/008_shopping.sql` in order. The foundation migration creates the account trigger. It does not backfill existing accounts.
 
 ## Run against the fresh project
 
