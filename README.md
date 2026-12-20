@@ -1,8 +1,40 @@
-# ByteHub | Phase 9
+# ByteHub | Phase 11
 
 ByteHub is a PC hardware storefront with a responsive Vite frontend, React and TypeScript account pages, and Supabase Auth and PostgreSQL. The storefront includes a category shelf, featured products, search, sorting and stock filters. The administration pages manage products, categories, orders, users and FAQs.
 
-## Upgrade from Phase 8
+## Upgrade from Phase 10
+
+Apply the patch on a clean Phase 10 checkout. Run the complete `supabase/migrations/009_hardening.sql` file once in the same Supabase project after 008. Test on staging before deployment. No additional packages are required.
+
+The app remains a Vite project. Keep a complete pair of settings in .env. The VITE pair takes precedence. Configuration checks run before startup and build. They check key format and the declared legacy role. Supabase still authenticates requests and enforces database policies.
+
+- VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY
+- NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+
+Use a project HTTPS origin without a path. HTTP is supported only on loopback for development. Use a publishable key or legacy anon key. Keep server secrets out of the frontend. Restart Vite after changes.
+
+### Access and validation checks
+
+- Role changes through set_admin lock the two profiles, recheck the caller and record the change in admin_role_events in one transaction. Admins can read the event log. Client roles cannot edit it. Direct SQL changes by the database owner and historical changes are outside this log.
+- Support messages require a 2–100 character name, an email up to 254 characters, an optional subject up to 160 characters and a 10–4000 character message. Previous submissions remain unchanged. These limits do not rate-limit submissions.
+- Cart buttons use event listeners and render product data as text. The browser policy permits same-origin scripts and restricts API requests to the configured project and the site itself in production.
+- Run npm test, then node tests/interface.mjs and npm run test:browser with Chromium installed. Verify sign-in, recovery, uploads, support submission and role changes on staging with separate test accounts.
+
+### Deployment checks
+
+The build writes dist/_headers for compatible static hosts. On other hosts, configure the equivalent HTTP response headers. Check the deployed HTML response in browser developer tools. Verify Content-Security-Policy, Referrer-Policy, X-Content-Type-Options, X-Frame-Options and Permissions-Policy. The current styles require inline CSS. Rebuild for each deployment environment.
+
+This focused review covers the configuration, role-change workflow, support form and storefront rendering. Live database grants, hosting, rate limits and dependency advisories require separate verification.
+
+## Previous upgrade from Phase 9 to Phase 10
+
+Apply the Phase 10 patch to a clean Phase 9 checkout. Keep the existing environment and migrations through 008. This release adds no packages or SQL.
+
+The storefront shares navigation, keyboard focus styles and a mobile menu. Press Escape to dismiss the menu or cancel a dialog. The About page links directly to PC Builder and comparison. Help supports FAQ search. Verify the sample phone numbers, addresses and opening hours in contact.html before publishing.
+
+Orders, users, categories and FAQs use the dashboard navigation. Search for an order or account, filter by status or role and review the confirmation before making changes. Run `node tests/interface.mjs` with Playwright Chromium to test the responsive layouts and admin actions with simulated responses.
+
+## Previous upgrade from Phase 8 to Phase 9
 
 Apply the Phase 9 patch and run the entire `supabase/migrations/008_shopping.sql` file once after migrations 001–007. Use the same Supabase project. The new tables start empty. No new keys or packages are needed.
 
@@ -138,6 +170,7 @@ node tests/builder.mjs
 node tests/admin.mjs
 node tests/products.mjs
 node tests/shopping.mjs
+node tests/interface.mjs
 npm run build
 ```
 
@@ -145,7 +178,7 @@ Database tests run against an isolated PGlite instance. Playwright tests use sim
 
 ## New installations only
 
-**Fresh test project** — Create a separate, empty Supabase project. In its SQL Editor, run `supabase/migrations/001_foundation.sql` once, then run `supabase/migrations/002_accounts.sql` once before creating users. Configure the email redirects described above. Then run `supabase/catalog.sql` once for the optional 36-product sample catalog. Run `supabase/migrations/003_catalog.sql` after the optional seed, then run `supabase/migrations/004_checkout.sql`, `supabase/migrations/005_builder.sql`, `supabase/migrations/006_admin.sql`, `supabase/migrations/007_products.sql` and `supabase/migrations/008_shopping.sql` in order. The foundation migration creates the account trigger. It does not backfill existing accounts.
+**Fresh test project** — Create a separate, empty Supabase project. In its SQL Editor, run `supabase/migrations/001_foundation.sql` once, then run `supabase/migrations/002_accounts.sql` once before creating users. Configure the email redirects described above. Then run `supabase/catalog.sql` once for the optional 36-product sample catalog. Run `supabase/migrations/003_catalog.sql` after the optional seed, then run `supabase/migrations/004_checkout.sql`, `supabase/migrations/005_builder.sql`, `supabase/migrations/006_admin.sql`, `supabase/migrations/007_products.sql`, `supabase/migrations/008_shopping.sql` and `supabase/migrations/009_hardening.sql` in order. The foundation migration creates the account trigger. It does not backfill existing accounts.
 
 ## Run against the fresh project
 
