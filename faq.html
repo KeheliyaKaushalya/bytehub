@@ -1,42 +1,50 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FAQ - ByteHub</title>
-    <link rel="stylesheet" type="text/css" href="css/style.css">
-    <link rel="icon" href="/byte.svg">
-<link rel="stylesheet" href="/css/store.css">
-</head>
-<body class="store">
-<header id="mast"></header>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Help centre | ByteHub</title>
+    <link rel="stylesheet" type="text/css" href="css/style.css" />
+    <link rel="icon" href="/byte.svg" />
+    <link rel="stylesheet" href="/css/store.css" />
+  </head>
+  <body class="store">
+    <header id="mast"></header>
 
-
-    <!-- Page Banner -->
-    <section class="page-banner">
-        <h1>Frequently Asked Questions</h1>
-        <p>Find answers to common questions</p>
-    </section>
-
-    <!-- FAQ Section -->
-    <section style="padding: 3rem 9%;">
-        <div class="faq-container" id="faq-container">
-            <!-- FAQs loaded dynamically -->
-            <div class="loading">
-                <div class="spinner"></div>
-            </div>
+    <main class="wrap infoPage">
+      <div class="crumb"><a href="index.html">Home</a> / Help centre</div>
+      <div class="helpHero">
+        <small>BYTEHUB SUPPORT</small>
+        <h1>How can we help?</h1>
+        <label
+          ><i class="fa fa-search"></i
+          ><input
+            type="search"
+            id="faqSearch"
+            aria-label="Search questions"
+            placeholder="Search questions and answers"
+            disabled
+        /></label>
+      </div>
+      <div class="helpGrid">
+        <div>
+          <h2>Frequently asked questions</h2>
+          <p id="faqCount" role="status"></p>
+          <div class="skeleton" id="answers">Loading questions…</div>
         </div>
-
-        <div style="text-align: center; max-width: 60rem; margin: 3rem auto; background: #fff; padding: 3rem; border-radius: .5rem; box-shadow: var(--box-shadow);">
-            <h3 style="font-size: 2.5rem; margin-bottom: 1rem;">Still have questions?</h3>
-            <p style="font-size: 1.6rem; color: var(--light-color); margin-bottom: 2rem;">Our support team is here to help you</p>
-            <a href="contact.html" class="btn btn-primary">Contact Support</a>
+        <div class="callout">
+          <i class="fa fa-comments-o"></i>
+          <h2>Still need help?</h2>
+          <p>
+            For order questions, include your order number so we can find your
+            purchase.
+          </p>
+          <a href="contact.html" class="go">Contact support</a
+          ><a href="orders.html">View my orders →</a>
         </div>
-    </section>
-
-    <!--Footer Section-->
-    
-<footer id="foot"></footer>
-<script type="module" src="/js/script.js"></script>
-</body>
+      </div>
+    </main>
+    <footer id="foot"></footer>
+    <script type="module" src="/js/script.js"></script>
+  </body>
 </html>
