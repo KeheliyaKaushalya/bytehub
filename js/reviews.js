@@ -1,3 +1,4 @@
+import { approve } from "./feedback";
 import { supabase } from "./client";
 const el = (tag, value = "", cls = "") => {
   const e = document.createElement(tag);
@@ -41,7 +42,7 @@ export async function reviews(item, signed, page = 1) {
     return b;
   };
   async function remove(id) {
-    if (!confirm("Delete this review?")) return;
+    if (!(await approve("Delete this review?"))) return;
     host.inert = true;
     try {
       const { error } = await supabase.rpc("remove_review", { review_id: id });
