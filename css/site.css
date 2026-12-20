@@ -1,0 +1,321 @@
+#mast .skipNav {
+  position: absolute;
+  left: -5000px;
+}
+#mast .skipNav:focus {
+  inset: 8px auto auto 8px;
+  padding: 12px;
+  background: #fafaff;
+  color: #241649;
+  z-index: 500;
+}
+#explore {
+  display: none;
+}
+.store .infoPage {
+  font-size: 1.5rem;
+  color: #171835;
+  overflow-wrap: anywhere;
+}
+.infoPage h1 {
+  font-size: clamp(3rem, 4vw, 4.8rem);
+  letter-spacing: -0.045em;
+  line-height: 1.15;
+}
+.infoPage h2 {
+  font-size: clamp(1.9rem, 2vw, 2.45rem);
+  letter-spacing: -0.035em;
+}
+.infoPage p {
+  line-height: 1.75;
+  color: #555675;
+  margin: 0.9rem 0;
+}
+.infoPage :is(.story, .helpHero, .reach) {
+  background:
+    radial-gradient(ellipse at 90% 90%, #50359a, transparent 75%), #12122b;
+  color: white;
+  border-radius: 2.4rem;
+  padding: clamp(2.5rem, 5vw, 6rem);
+}
+.infoPage .story {
+  background:
+    linear-gradient(90deg, #100e2d 0%, #141033ea 36%, transparent 74%),
+    url("/image/tower.png") center/cover;
+}
+.infoPage .story > div {
+  max-width: 50rem;
+  width: 54%;
+}
+.infoPage .story h1 {
+  font-size: clamp(4rem, 5.2vw, 7rem);
+}
+.infoPage .story em {
+  font-style: normal;
+  color: #b39bff;
+}
+.infoPage :is(.story, .reach) p {
+  color: #d8d5ef;
+  margin: 1.8rem 0 2.4rem;
+}
+.infoPage small {
+  display: block;
+  color: #c4afff;
+  letter-spacing: 0.18em;
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin-bottom: 1.5rem;
+}
+.infoPage a.go {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.4rem;
+  padding: 1.4rem 2rem;
+  background: #7145f2;
+  color: white;
+  font-weight: 600;
+  border-radius: 1.1rem;
+}
+.infoPage a.go:hover {
+  background: #5432c9;
+}
+.paths,
+.helpGrid,
+.contactGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2.2rem;
+  margin-top: 2.4rem;
+}
+.infoPage :is(.paths a, .callout, .letter, .policy) {
+  background: #f9f9ff;
+  color: #14152f;
+  border: 1px solid #d8d7f0;
+  padding: clamp(2rem, 3vw, 3.8rem);
+  border-radius: 2rem;
+}
+.paths a:hover {
+  box-shadow: 0 0 0 2px #8f6ff8;
+}
+.infoPage :is(.paths, .callout) i {
+  font-size: 2.3rem;
+  color: #6140db;
+  background: #e6e3fc;
+  border-radius: 1.2rem;
+  padding: 1.4rem;
+  margin-bottom: 1.8rem;
+}
+.helpHero {
+  text-align: center;
+}
+.helpHero label {
+  display: flex;
+  gap: 1.3rem;
+  align-items: center;
+  background: #f3f2ff;
+  color: #5239bf;
+  padding: 1.5rem 2rem;
+  border-radius: 1.3rem;
+  max-width: 61rem;
+  margin: 2.5rem auto 0;
+}
+.helpHero input {
+  font-size: 16px;
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+}
+.infoPage .helpGrid {
+  grid-template-columns: 2fr 1fr;
+  align-items: start;
+  margin-top: 3.5rem;
+}
+#answers {
+  display: grid;
+  gap: 1rem;
+}
+#answers details {
+  background: #f8f8ff;
+  border: 1px solid #d8d7f0;
+  border-radius: 1.4rem;
+}
+#answers summary {
+  padding: 2rem;
+  cursor: pointer;
+  font-weight: 600;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+#answers summary:after {
+  content: "+";
+  color: #6140db;
+  font-size: 2rem;
+}
+#answers details[open] summary:after {
+  content: "−";
+}
+#answers details[open] {
+  border-color: #aa96f7;
+}
+#answers p {
+  margin: 0 2rem 2rem;
+  white-space: pre-line;
+}
+#answers button {
+  color: var(--green);
+  padding: 1rem;
+}
+.infoPage .callout {
+  background: #dedcf6;
+}
+.callout a {
+  display: block;
+  margin-top: 1.6rem;
+}
+.infoPage .contactGrid {
+  grid-template-columns: 1fr 1.35fr;
+}
+.infoPage .reach {
+  padding: clamp(2.4rem, 3vw, 4rem);
+}
+.reach div {
+  border-top: 1px solid #ffffff33;
+  padding: 1.8rem 0 1.8rem 3.6rem;
+  position: relative;
+  line-height: 1.75;
+}
+.reach div i {
+  position: absolute;
+  left: 0;
+  top: 2.4rem;
+  color: #bca9ff;
+  font-size: 1.9rem;
+}
+.infoPage .reach a {
+  display: block;
+  color: white;
+}
+.reach a:hover {
+  text-decoration: underline;
+}
+.infoPage .reach > a {
+  color: #d1c2ff;
+  font-weight: 600;
+}
+.letter form {
+  margin-top: 2rem;
+}
+.letter label {
+  display: block;
+  font-weight: 600;
+  font-size: 1.4rem;
+  margin-bottom: 0.6rem;
+}
+.letter :is(input, textarea) {
+  width: 100%;
+  padding: 1.2rem;
+  border: 1px solid #d2d1ec;
+  background: #eeeef9;
+  font-size: 1.5rem;
+  border-radius: 1rem;
+  resize: vertical;
+}
+.letter button {
+  width: 100%;
+  padding: 1.35rem;
+  border-radius: 1rem;
+}
+.infoPage .policy {
+  max-width: 89rem;
+  margin: auto;
+  line-height: 1.8;
+}
+.policy h2 {
+  margin-top: 2.2rem;
+}
+.policy ul {
+  padding-left: 2rem;
+  color: #505273;
+}
+.policy li {
+  margin: 0.65rem 0;
+}
+#foot .wrap a:focus-visible {
+  outline-color: #d2c4ff;
+}
+@media (max-width: 960px) {
+  #mast #explore {
+    display: block;
+    padding: 7px;
+    font-size: 19px;
+  }
+  #mast #siteLinks {
+    display: grid;
+    grid-template-columns: repeat(4, auto);
+    justify-content: space-between;
+    gap: 0 6px;
+    white-space: normal;
+    overflow: visible;
+  }
+  #siteLinks:not(.expanded) a:nth-child(n + 5) {
+    display: none;
+  }
+  #mast #siteLinks.expanded a {
+    display: block;
+  }
+  #mast #siteLinks.expanded {
+    grid-template-columns: repeat(2, 1fr);
+    padding: 10px 0;
+  }
+  #mast #siteLinks.expanded a {
+    margin: 0;
+    padding: 12px;
+  }
+  #mast #siteLinks.expanded a:hover {
+    background: #28264a;
+  }
+}
+@media (max-width: 760px) {
+  .infoPage :is(.paths, .helpGrid, .contactGrid) {
+    grid-template-columns: 100%;
+  }
+  .infoPage .story {
+    background:
+      linear-gradient(90deg, #100e2df5, #171041af),
+      url("/image/tower.png") 70% center/cover;
+  }
+  .infoPage .story > div {
+    width: 100%;
+  }
+  .infoPage .letter {
+    order: -1;
+  }
+  #mast .top {
+    gap: 8px;
+  }
+  #mast .wordmark {
+    font-size: 21px;
+  }
+  #mast #siteLinks {
+    font-size: clamp(11px, 3vw, 14px);
+  }
+  #foot > .wrap {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+  #foot .wrap .wordmark,
+  #foot .wrap > span {
+    grid-column: 1/-1;
+  }
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
