@@ -157,8 +157,8 @@ try {
   await page.getByLabel("Name", { exact: true }).fill("SSD");
   await page.getByText("Save changes").click();
   await page.getByText("SSD", { exact: true }).waitFor();
-  page.once("dialog", (dialog) => dialog.accept());
   await page.getByText("Delete", { exact: true }).click();
+  await page.click("dialog .accept");
   await page.getByText("Category deleted.").waitFor();
   assert.equal(categories.length, 0);
   categories = [{ id: "123", name: "Storage" }];
@@ -176,12 +176,12 @@ try {
   assert.equal(inventory[1].brand, "Example");
   assert.equal(inventory[1].builder_slot, "ssd");
   assert.deepEqual(inventory[1].builder_specs, { drive: "NVMe" });
-  page.once("dialog", (dialog) => dialog.accept());
   await page
     .locator("tr")
     .filter({ hasText: "New drive" })
     .getByText("Delete")
     .click();
+  await page.click("dialog .accept");
   await page.getByText("New drive").waitFor({ state: "detached" });
   assert.equal(inventory.length, 1);
   await page.getByText("Edit", { exact: true }).click();
