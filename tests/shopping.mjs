@@ -153,8 +153,8 @@ try {
   await page.click("#reviews .publish");
   await page.getByText("<b>Edited</b>", { exact: true }).last().waitFor();
   assert.equal(await page.locator(".reviewList p b").count(), 0);
-  page.once("dialog", (d) => d.accept());
   await page.getByText("Delete my review").click();
+  await page.click("dialog .accept");
   await page.getByText("Publish review").waitFor();
   assert.equal(await page.locator(".reviewList article").count(), 1);
   assert.deepEqual(errors, []);
