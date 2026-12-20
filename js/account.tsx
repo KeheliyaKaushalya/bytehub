@@ -1,3 +1,4 @@
+import { approve } from "./feedback";
 import "./script.js";
 import { createRoot } from "react-dom/client";
 import { useEffect, useState, type FormEvent } from "react";
@@ -510,9 +511,9 @@ function Account({ user, start }: { user: User; start: Section }) {
                     </button>
                     <button
                       disabled={busy}
-                      onClick={() => {
+                      onClick={async () => {
                         if (
-                          confirm(
+                          await approve(
                             "Delete this saved address? Any checkout copy stays unchanged.",
                           )
                         )
