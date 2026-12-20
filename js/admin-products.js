@@ -1,10 +1,8 @@
+import "./admin-shell";
+import { approve } from "./feedback";
 import { supabase } from "./client";
 import { editSpecs } from "./parts";
 import { artwork } from "./store";
-import "font-awesome/css/font-awesome.min.css";
-import "@fontsource/poppins/latin-400.css";
-import "@fontsource/poppins/latin-600.css";
-import "@fontsource/poppins/latin-700.css";
 const $ = (id) => document.getElementById(id);
 const text = (id, value) => ($(id).textContent = value);
 const field = (id) => $(id).value.trim();
@@ -117,7 +115,9 @@ function render() {
     buttons.append(
       btn("Delete", async () => {
         if (
-          !confirm("Delete " + p.name + " from the catalog and active carts?")
+          !(await approve(
+            "Delete " + p.name + " from the catalog and active carts?",
+          ))
         )
           return;
         try {
