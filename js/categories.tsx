@@ -1,4 +1,5 @@
-import "./script.js";
+import { approve } from "./feedback";
+import { manage } from "./admin-shell";
 import { supabase } from "./client";
 import { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
@@ -26,7 +27,8 @@ function Categories() {
     void refresh();
   }, []);
   async function save(remove?: Category) {
-    if (busy || (remove && !confirm("Delete " + remove.name + "?"))) return;
+    if (busy || (remove && !(await approve("Delete " + remove.name + "?"))))
+      return;
     const values = { name: form.name.trim(), image_url: form.image_url.trim() };
     if (!remove && !values.name) return setMessage("Enter a category name.");
     setBusy(true);
@@ -59,6 +61,7 @@ function Categories() {
           void save();
         }}
       >
+        <h2>{form.id ? "Edit category" : "New category"}</h2>
         <div className="form-group">
           <label>
             Name
@@ -90,6 +93,9 @@ function Categories() {
         )}
       </form>
       <p role="status">{message}</p>
+      {!busy && !list.length && (
+        <p>No categories yet. Add one to start organizing products.</p>
+      )}
       {list.map((c) => (
         <div className="category-row" key={c.id}>
           <strong>{c.name}</strong>
@@ -118,21 +124,6 @@ function Categories() {
     </>
   );
 }
-async function start() {
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return location.replace("index.html");
-  const { data } = await supabase
-    .from("user_profiles")
-    .select("is_admin")
-    .eq("id", user.id)
-    .single();
-  if (!data?.is_admin) return location.replace("index.html");
-  document.getElementById("admin-logout-btn")!.onclick = async () => {
-    await supabase.auth.signOut();
-    location.replace("index.html");
-  };
+void manage(() => {
   createRoot(document.getElementById("categories")!).render(<Categories />);
-}
-void start();
+});
