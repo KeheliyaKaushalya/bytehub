@@ -1,8 +1,39 @@
 import { readdirSync } from "node:fs";
-export default {
-  build: {
-    rolldownOptions: {
-      input: readdirSync(".").filter((file) => file.endsWith(".html")),
+import { loadEnv } from "vite";
+import { configuration, responseHeaders } from "./security.mjs";
+export default ({ mode, command, isPreview }) => {
+  const env = loadEnv(mode, process.cwd(), [
+    "VITE_SUPABASE_",
+    "NEXT_PUBLIC_SUPABASE_",
+  ]);
+  const { origin, key } = configuration(env, command === "build" || isPreview);
+  const headers = responseHeaders(origin);
+  return {
+    envPrefix: "BYTEHUB_PUBLIC_",
+    define: {
+      "import.meta.env.VITE_SUPABASE_URL": JSON.stringify(origin),
+      "import.meta.env.VITE_SUPABASE_ANON_KEY": JSON.stringify(key),
     },
-  },
+    server: { headers: responseHeaders(origin, true) },
+    preview: { headers },
+    plugins: [
+      {
+        name: "bytehub-static-headers",
+        apply: "build",
+        generateBundle() {
+          const source =
+            "/*\n" +
+            Object.entries(headers)
+              .map(([name, value]) => "  " + name + ": " + value + "\n")
+              .join("");
+          this.emitFile({ type: "asset", fileName: "_headers", source });
+        },
+      },
+    ],
+    build: {
+      rolldownOptions: {
+        input: readdirSync(".").filter((file) => file.endsWith(".html")),
+      },
+    },
+  };
 };
