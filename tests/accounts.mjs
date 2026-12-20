@@ -166,8 +166,8 @@ try {
   await fill("address", "Colombo 03");
   await button("Save address");
   await wait("Colombo 03");
-  page.once("dialog", (d) => d.accept());
   await button("Delete");
+  await page.click("dialog .accept");
   await wait("Saved address deleted");
   assert.equal(addresses.length, 0);
   await go("dashboard.html#security");
