@@ -1,3 +1,4 @@
+import { approve } from "./feedback";
 import { supabase } from "./client";
 import { slots, inspect } from "./parts";
 const $ = (id) => document.getElementById(id);
@@ -238,8 +239,14 @@ export async function mountBuilder(artwork, transfer) {
       );
   }
   $("find").oninput = $("filter").onchange = $("sort").onchange = renderOptions;
-  $("clearBuild").onclick = () => {
-    if (confirm("Remove all selected components from this build?")) {
+  $("clearBuild").onclick = async () => {
+    if (
+      await approve(
+        "Remove all selected components from this build?",
+        "Clear build",
+        "Start over?",
+      )
+    ) {
       build = {};
       select("cpu");
     }
