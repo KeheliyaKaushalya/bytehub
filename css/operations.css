@@ -1,0 +1,178 @@
+aside nav a[aria-current="page"] {
+  background: #6741e6;
+  color: white;
+}
+#pending.skeleton {
+  padding: 24px;
+  color: #555577;
+}
+.operations {
+  overflow-wrap: anywhere;
+}
+.operations .entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) 105px minmax(
+      180px,
+      auto
+    );
+  gap: 16px;
+  align-items: center;
+  padding: 19px 0;
+  border-bottom: 1px solid var(--edge);
+}
+.operations :is(.entry, .category-row) small {
+  display: block;
+  margin-top: 4px;
+}
+.operations .entry > :is(.pill, button) {
+  justify-self: start;
+}
+.operations button,
+.operations select,
+.recordDialog button,
+#actions button {
+  font-size: 13px;
+  padding: 9px 12px;
+}
+.operations .solid,
+.operations .btn-primary,
+#actions .solid,
+.recordDialog .solid {
+  background: var(--purple);
+  color: white;
+  border-color: transparent;
+}
+.operations .actions {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.operations .filters {
+  margin-bottom: 12px;
+}
+.operations .paging {
+  margin-top: 20px;
+  font-size: 13px;
+  color: var(--muted);
+  flex-wrap: wrap;
+}
+.operations [hidden] {
+  display: none;
+}
+.operations .blankState {
+  text-align: center;
+  padding: 50px 12px;
+  font-size: 16px;
+}
+.operations .danger,
+.operations .btn-danger {
+  color: #a32049;
+  background: #fff1f6;
+  border-color: #f3d8e1;
+}
+.operations .category-row {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1fr auto auto;
+  gap: 10px;
+  border-top: 1px solid var(--edge);
+  padding: 13px 0;
+}
+#categories form {
+  background: #e9e7fc;
+  border-radius: 14px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+#categories form button {
+  margin-right: 8px;
+}
+#categories input,
+.recordDialog input,
+.recordDialog textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  background: white;
+  font: inherit;
+  color: inherit;
+  border: 1px solid #d6d4e9;
+  padding: 11px;
+  border-radius: 10px;
+  margin: 5px 0 14px;
+  resize: vertical;
+}
+#categories h2,
+.recordDialog h2 {
+  margin-bottom: 16px;
+}
+#categories [role="status"] {
+  font-size: 14px;
+  color: #463599;
+}
+.faqRow {
+  padding: 20px 0;
+  border-bottom: 1px solid var(--edge);
+}
+.faqRow h2 {
+  margin: 7px 0;
+}
+.faqRow p,
+.recordDialog p {
+  font-size: 14px;
+  white-space: pre-line;
+  line-height: 1.7;
+}
+.recordDialog {
+  width: min(530px, 93vw);
+  max-height: 88dvh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.recordDialog .delivery {
+  white-space: pre-line;
+  line-height: 1.8;
+  background: #ebe8fa;
+  padding: 15px;
+  border-radius: 12px;
+}
+.recordDialog .actions {
+  justify-content: end;
+}
+.recordDialog [role="alert"] {
+  color: #a32049;
+}
+@media (max-width: 1100px) {
+  .operations .entry {
+    grid-template-columns: 1fr 1fr;
+  }
+  .operations .entry .actions {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 600px) {
+  .operations .entry {
+    grid-template-columns: 100%;
+    gap: 12px;
+  }
+  .operations .filters {
+    display: grid;
+    grid-template-columns: 100%;
+  }
+  .operations .category-row {
+    grid-template-columns: auto 1fr;
+  }
+  .operations .category-row strong {
+    grid-column: 1/-1;
+  }
+  .operations .category-row button {
+    justify-self: start;
+  }
+  .operations button,
+  .operations select {
+    min-height: 40px;
+  }
+  .operations .paging {
+    gap: 14px;
+  }
+}
