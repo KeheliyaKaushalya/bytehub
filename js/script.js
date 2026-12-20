@@ -1,3 +1,4 @@
+import { notice as showAlert } from "./feedback";
 import { setupShopping, visit } from "./shopping";
 import { showDetails } from "./details";
 import { updatePurchase } from "./checkout";
@@ -514,70 +515,94 @@ function updateCartPageUI() {
     return;
   }
 
-  let html = "";
-
-  cart.forEach((item) => {
-    const itemTotal = item.price * item.quantity;
-
-    html += `
-            <div class="cart-item">
-                <div class="thumb"></div>
-                <div class="cart-item-info">
-                    <h3><a href="product-detail.html?id=${item.id}">${escapeHtml(item.name)}</a></h3>
-                    <p class="price">Rs. ${item.price.toLocaleString("en-US")} each</p>
-                    <small class="${item.stock < item.quantity ? "short" : ""}">${item.stock === 0 ? "Out of stock" : item.stock < item.quantity ? "Only " + item.stock + " available" : "In stock"}</small>
-                </div>
-                <div class="quantity-control">
-                    <button ${item.quantity === 1 ? "disabled" : ""} aria-label="Decrease quantity" onclick="updateCartQuantity('${item.id}', ${Math.min(item.quantity - 1, item.stock) || item.quantity - 1})">-</button>
-                    <span>${item.quantity}</span>
-                    <button aria-label="Increase quantity" onclick="updateCartQuantity('${item.id}', ${item.quantity + 1})">+</button>
-                </div>
-                <p class="item-total">Rs. ${itemTotal.toLocaleString("en-US", { maximumFractionDigits: 2 })}</p>
-                <button aria-label="Remove from cart" onclick="removeFromCart('${item.id}')" class="btn btn-danger" style="padding: 0.5rem 1rem;"><i class="fa fa-trash"></i></button>
-            </div>
-        `;
+  const rows = cart.map((item) => {
+    const row = document.createElement("div");
+    row.className = "cart-item";
+    row.innerHTML = `
+      <div class="thumb"></div>
+      <div class="cart-item-info"><h3><a></a></h3><p class="price"></p><small></small></div>
+      <div class="quantity-control">
+        <button type="button" aria-label="Decrease quantity">-</button>
+        <span></span>
+        <button type="button" aria-label="Increase quantity">+</button>
+      </div>
+      <p class="item-total"></p>
+      <button type="button" aria-label="Remove from cart" class="btn btn-danger" style="padding:0.5rem 1rem"><i class="fa fa-trash"></i></button>`;
+    const get = (selector) => row.querySelector(selector);
+    get(".thumb").append(artwork(item.image, item.name));
+    get("a").href = "product-detail.html?id=" + encodeURIComponent(item.id);
+    get("a").textContent = item.name;
+    get(".price").textContent =
+      "Rs. " + item.price.toLocaleString("en-US") + " each";
+    const stock = get("small");
+    stock.classList.toggle("short", item.stock < item.quantity);
+    stock.textContent =
+      item.stock === 0
+        ? "Out of stock"
+        : item.stock < item.quantity
+          ? "Only " + item.stock + " available"
+          : "In stock";
+    get("span").textContent = item.quantity;
+    get(".item-total").textContent =
+      "Rs. " +
+      (item.price * item.quantity).toLocaleString("en-US", {
+        maximumFractionDigits: 2,
+      });
+    const [minus, plus, remove] = row.querySelectorAll("button");
+    minus.disabled = item.quantity === 1;
+    minus.onclick = () =>
+      updateCartQuantity(
+        item.id,
+        Math.min(item.quantity - 1, item.stock) || item.quantity - 1,
+      );
+    plus.onclick = () => updateCartQuantity(item.id, item.quantity + 1);
+    remove.onclick = () => removeFromCart(item.id);
+    return row;
   });
-
-  container.innerHTML = html;
-
-  container
-    .querySelectorAll(".thumb")
-    .forEach((node, i) => node.append(artwork(cart[i].image, cart[i].name)));
+  container.replaceChildren(...rows);
 }
 
-// Load FAQs
 async function loadFAQs() {
-  const container = document.getElementById("faq-container");
-  if (!container) return;
-
+  const root = document.getElementById("answers"),
+    input = document.getElementById("faqSearch");
   const { data, error } = await supabase
     .from("faqs")
-    .select("*")
+    .select("question,answer")
     .order("sort_order");
-
-  if (error || !data) return;
-
-  let html = "";
-  data.forEach((faq, index) => {
-    html += `
-            <div class="faq-item">
-                <div class="faq-question" onclick="toggleFAQ(${index})">
-                    <span>${escapeHtml(faq.question)}</span>
-                    <i class="fa fa-chevron-down"></i>
-                </div>
-                <div class="faq-answer">${escapeHtml(faq.answer)}</div>
-            </div>
-        `;
-  });
-
-  container.innerHTML = html;
-}
-
-function toggleFAQ(index) {
-  const items = document.querySelectorAll(".faq-item");
-  if (items[index]) {
-    items[index].classList.toggle("active");
+  root.classList.remove("skeleton");
+  if (error) {
+    root.textContent = "Questions could not be loaded. ";
+    const retry = document.createElement("button");
+    retry.textContent = "Retry";
+    retry.onclick = loadFAQs;
+    root.append(retry);
+    return;
   }
+  input.disabled = false;
+  function list() {
+    const term = input.value.trim().toLowerCase();
+    const results = data.filter((row) =>
+      [row.question, row.answer].join(" ").toLowerCase().includes(term),
+    );
+    root.replaceChildren();
+    document.getElementById("faqCount").textContent =
+      results.length + " question" + (results.length === 1 ? "" : "s");
+    for (const row of results) {
+      const item = document.createElement("details"),
+        q = document.createElement("summary"),
+        a = document.createElement("p");
+      q.textContent = row.question;
+      a.textContent = row.answer;
+      item.append(q, a);
+      root.append(item);
+    }
+    if (!results.length)
+      root.textContent = term
+        ? "No matches. Try a different search or contact support."
+        : "No questions have been published yet. Contact support for help.";
+  }
+  input.oninput = list;
+  list();
 }
 
 function setupContactForm() {
@@ -586,10 +611,10 @@ function setupContactForm() {
     contactForm.onsubmit = async (e) => {
       e.preventDefault();
 
-      const name = document.getElementById("contact-name").value;
-      const email = document.getElementById("contact-email").value;
-      const subject = document.getElementById("contact-subject").value;
-      const message = document.getElementById("contact-message").value;
+      const name = document.getElementById("contact-name").value.trim();
+      const email = document.getElementById("contact-email").value.trim();
+      const subject = document.getElementById("contact-subject").value.trim();
+      const message = document.getElementById("contact-message").value.trim();
 
       // Validation
       if (!name || name.length < 2) {
@@ -607,15 +632,22 @@ function setupContactForm() {
         return;
       }
 
-      const { error } = await supabase
-        .from("contacts")
-        .insert([{ name, email, subject, message }]);
-
-      if (error) {
-        showAlert("Error sending message", "error");
-      } else {
+      const send = contactForm.querySelector("button");
+      if (send.disabled) return;
+      send.disabled = true;
+      send.textContent = "Sending…";
+      try {
+        const { error } = await supabase
+          .from("contacts")
+          .insert([{ name, email, subject, message }]);
+        if (error) throw error;
         showAlert("Message sent successfully!", "success");
         contactForm.reset();
+      } catch {
+        showAlert("Message could not be sent. Please try again.", "error");
+      } finally {
+        send.disabled = false;
+        send.textContent = "Send message";
       }
     };
   }
@@ -632,41 +664,4 @@ function validatePhone(phone) {
   return re.test(phone);
 }
 
-// Alert Function
-// Escape text before putting it into innerHTML / attribute values
-function escapeHtml(value) {
-  return String(value ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
-function showAlert(message, type = "success") {
-  const alertDiv = document.createElement("div");
-  alertDiv.className = `alert alert-${type}`;
-  alertDiv.textContent = message;
-  alertDiv.style.position = "fixed";
-  alertDiv.style.top = "10rem";
-  alertDiv.style.right = "2rem";
-  alertDiv.style.zIndex = "3000";
-  alertDiv.style.maxWidth = "40rem";
-
-  document.body.appendChild(alertDiv);
-
-  setTimeout(() => {
-    alertDiv.remove();
-  }, 3000);
-}
-
-// Make functions globally available
-window.addToCart = addToCart;
-window.removeFromCart = removeFromCart;
-window.updateCartQuantity = updateCartQuantity;
-window.toggleFAQ = toggleFAQ;
-
-Object.assign(window, {
-  showAlert,
-  escapeHtml,
-  handleLogout,
-});
+Object.assign(window, { showAlert, handleLogout });
