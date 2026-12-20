@@ -1,8 +1,5 @@
+import "./admin-shell";
 import { supabase } from "./client";
-import "font-awesome/css/font-awesome.min.css";
-import "@fontsource/poppins/latin-400.css";
-import "@fontsource/poppins/latin-600.css";
-import "@fontsource/poppins/latin-700.css";
 const $ = (id) => document.getElementById(id);
 const money = (n) =>
   "Rs. " + Number(n).toLocaleString("en-LK", { maximumFractionDigits: 2 });
