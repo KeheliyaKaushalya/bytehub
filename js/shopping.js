@@ -1,6 +1,6 @@
 import { supabase } from "./client";
 import { attributes } from "./details";
-import { reviews } from "./reviews";
+
 import "../css/shopping.css";
 
 const $ = (id) => document.getElementById(id);
@@ -194,7 +194,12 @@ export function visit(p) {
     );
   } catch {}
   tools(p, $("pickTools"));
-  reviews(p.id, !!user);
+  import("./reviews")
+    .then(({ reviews }) => reviews(p.id, !!user))
+    .catch(() => {
+      $("reviews").textContent =
+        "Reviews are unavailable. Reload to try again.";
+    });
 }
 async function lookup(ids) {
   const rows = [];
