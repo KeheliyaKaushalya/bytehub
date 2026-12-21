@@ -1,0 +1,69 @@
+name: ByteHub checks and delivery
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: bytehub-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      VITE_SUPABASE_URL: https://fixture.supabase.co
+      VITE_SUPABASE_ANON_KEY: sb_publishable_fixture
+      SITE_URL: https://bytehub.example
+      SITEMAP_PRODUCTS: "false"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: node tests/build.mjs
+      - run: npx playwright install --with-deps chromium
+      - name: Run browser suites
+        run: |
+          for suite in browser store checkout accounts shopping builder admin products interface production; do
+            node "tests/$suite.mjs"
+          done
+  package:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.SITE_URL != '' && vars.NEXT_PUBLIC_SUPABASE_URL != '' && vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY != ''
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Build release with public settings
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+          SITEMAP_PRODUCTS: ${{ vars.SITEMAP_PRODUCTS }}
+        run: |
+          npm run build
+          node tests/build.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bytehub-${{ github.sha }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
