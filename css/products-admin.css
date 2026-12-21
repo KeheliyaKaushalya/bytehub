@@ -52,7 +52,7 @@
 .hardware {
   display: block;
   aspect-ratio: 1.125;
-  background-image: url(/image/components.png);
+  background-image: url(/image/components.webp);
   background-size: 400% 300%;
 }
 #list .actions {
