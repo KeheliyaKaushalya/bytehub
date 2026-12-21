@@ -125,7 +125,7 @@
 .access aside {
   background:
     linear-gradient(170deg, #0e0d29 8%, #211644 33%, transparent 70%),
-    url(/image/tower.png) center bottom/auto 65% no-repeat,
+    url(/image/tower.webp) center bottom/auto 65% no-repeat,
     #100e2e;
   padding: 10%;
 }
@@ -416,5 +416,5 @@
 #member .access aside {
   background-image:
     linear-gradient(170deg, #0e0d29 8%, #211644 37%, transparent 71%),
-    url(/image/tower.png);
+    url(/image/tower.webp);
 }
