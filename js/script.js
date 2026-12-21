@@ -1,7 +1,7 @@
 import { notice as showAlert } from "./feedback";
 import { setupShopping, visit } from "./shopping";
-import { showDetails } from "./details";
-import { updatePurchase } from "./checkout";
+import { showDetails, productMetadata } from "./details";
+let updatePurchase;
 import { supabase } from "./client";
 import { mountShop, home, catalog, artwork, cards } from "./store";
 import "font-awesome/css/font-awesome.min.css";
@@ -49,7 +49,15 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (e.persisted) location.reload();
   });
 
-  // Load cart
+  if (document.getElementById("cart-items-list")) {
+    try {
+      ({ updatePurchase } = await import("./checkout"));
+    } catch {
+      document.getElementById("cart-items-list").textContent =
+        "Cart unavailable. Reload to try again.";
+      return;
+    }
+  }
   await loadCart();
 
   busy = false;
@@ -119,7 +127,11 @@ async function updateUserProfile() {
 
   const { data: profile } = await supabase
     .from("user_profiles")
-    .select("*")
+    .select(
+      document.getElementById("purchase")
+        ? "is_admin,full_name,phone,address"
+        : "is_admin,full_name",
+    )
     .eq("id", currentUser.id)
     .maybeSingle();
 
@@ -210,6 +222,7 @@ async function handleLogout() {
   location.replace("index.html");
 }
 // Cart Functions
+const cartFields = "id,name,image_url,price,stock_quantity";
 let cart = [];
 let syncFailed = false;
 let busy = false;
@@ -250,7 +263,7 @@ async function loadCart() {
     if (currentUser) {
       const { data } = await supabase
         .from("cart_items")
-        .select("quantity, products(*)")
+        .select("quantity, products(" + cartFields + ")")
         .eq("user_id", currentUser.id)
         .throwOnError();
       cart = data.map((row) => productLine(row.products, row.quantity));
@@ -258,7 +271,7 @@ async function loadCart() {
     if (guest.length) {
       const { data } = await supabase
         .from("products")
-        .select("*")
+        .select(cartFields)
         .in(
           "id",
           guest.map((x) => x.id),
@@ -316,7 +329,7 @@ async function changeCart(id, value, add = false) {
     if (qty) {
       const { data: p } = await supabase
         .from("products")
-        .select("*")
+        .select(cartFields)
         .eq("id", id)
         .single()
         .throwOnError();
@@ -417,8 +430,6 @@ function loadPageContent() {
     loadProductDetail();
   } else if (path.includes("index.html") || path.endsWith("/")) {
     home(addToCart);
-  } else if (path.includes("cart.html")) {
-    loadCartPage();
   } else if (path.includes("faq.html")) {
     loadFAQs();
   } else if (path.includes("contact.html")) {
@@ -441,6 +452,12 @@ async function loadProductDetail() {
     .single();
 
   if (error || !product) {
+    if (error?.code === "PGRST116" || !error) {
+      const tag = document.createElement("meta");
+      tag.name = "robots";
+      tag.content = "noindex";
+      document.head.append(tag);
+    }
     document.getElementById("product-detail-container").innerHTML =
       "<p>Product not found</p>";
     return;
@@ -453,6 +470,7 @@ async function loadProductDetail() {
       "products.html?brand=" + encodeURIComponent(product.brand.toLowerCase());
   }
   document.title = `${product.name} - ByteHub`;
+  productMetadata(product);
 
   const nameEl = document.getElementById("product-name");
   const priceEl = document.getElementById("product-price");
@@ -487,14 +505,11 @@ async function loadProductDetail() {
   }
 }
 // Load Cart Page
-function loadCartPage() {
-  updateCartPageUI();
-}
 
 function updateCartPageUI() {
   const container = document.getElementById("cart-items-list");
 
-  if (!container) return;
+  if (!container || !updatePurchase) return;
   updatePurchase(
     cart,
     currentUser,
