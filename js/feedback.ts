@@ -1,4 +1,3 @@
-import "../css/feedback.css";
 export function notice(message: string, type = "success") {
   document.getElementById("feedbackToast")?.remove();
   const box = document.createElement("div");
