@@ -1,23 +1,6 @@
 import { supabase } from "./client";
 import { notice } from "./feedback";
-import "font-awesome/css/font-awesome.min.css";
-import "@fontsource/poppins/latin-400.css";
-import "@fontsource/poppins/latin-600.css";
-import "@fontsource/poppins/latin-700.css";
-import "../css/operations.css";
 const side = document.querySelector("aside")!;
-const list = [
-  ["admin.html#overview", "Overview", "th-large", "dashLink"],
-  ["admin.html#inventory", "Inventory", "cubes", "stockLink"],
-  ["admin-orders.html", "Orders", "truck"],
-  ["admin-products.html", "Products", "shopping-bag"],
-  ["admin-categories.html", "Categories", "tags"],
-  ["admin-users.html", "Users", "users"],
-  ["admin-faqs.html", "FAQs", "question-circle"],
-];
-side.innerHTML = `<a class="brand" href="admin.html"><img src="/byte.svg" alt="">Byte<span>Hub</span></a>
-<nav aria-label="Administration">${list.map(([href, label, icon, id]) => `<a href="${href}" ${id ? 'id="' + id + '"' : ""} ${location.pathname.endsWith("/" + href) ? 'class="active" aria-current="page"' : ""}><i class="fa fa-${icon}"></i>${label}${id === "stockLink" ? '<b id="badge"></b>' : ""}</a>`).join("")}</nav>
-<button id="logout"><i class="fa fa-sign-out"></i>Sign out</button>`;
 function current() {
   if (!location.pathname.endsWith("/admin.html")) return;
   const inventory = ["#inventory", "#alerts", "#out", "#low"].includes(
