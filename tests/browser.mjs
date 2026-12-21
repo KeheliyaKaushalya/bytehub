@@ -54,8 +54,13 @@ try {
         : inventory;
     if (table === "products" && req.method() === "POST")
       inventory.push({ ...req.postDataJSON()[0], id: "abc" });
-    if (table === "products" && req.method() === "DELETE")
-      inventory = inventory.filter((x) => x.id !== "abc");
+    if (table === "products" && req.method() === "DELETE") {
+      const target = url.searchParams.get("id");
+      json = inventory
+        .filter((x) => target === "eq." + x.id)
+        .map(({ id }) => ({ id }));
+      inventory = inventory.filter((x) => target !== "eq." + x.id);
+    }
     if (table === "cart_items") {
       if (req.method() === "POST") {
         const rows = req.postDataJSON();
@@ -172,19 +177,37 @@ try {
   await page.fill("#prod-stock", "3");
   await page.selectOption("#prod-category", "123");
   await page.click("#prod-submit");
-  await page.getByText("New drive").waitFor();
+  const driveRow = page.locator("#records tr").filter({
+    has: page.getByRole("link", {
+      name: "New drive",
+      exact: true,
+      includeHidden: true,
+    }),
+  });
+  await driveRow.waitFor();
   assert.equal(inventory[1].brand, "Example");
   assert.equal(inventory[1].builder_slot, "ssd");
   assert.deepEqual(inventory[1].builder_specs, { drive: "NVMe" });
-  await page
-    .locator("tr")
-    .filter({ hasText: "New drive" })
-    .getByText("Delete")
+  await driveRow.getByRole("button", { name: "Delete", exact: true }).click();
+  const confirmation = page
+    .getByRole("dialog")
+    .filter({ hasText: "Delete New drive" });
+  await confirmation
+    .getByRole("button", { name: "Delete", exact: true })
     .click();
-  await page.click("dialog .accept");
-  await page.getByText("New drive").waitFor({ state: "detached" });
-  assert.equal(inventory.length, 1);
-  await page.getByText("Edit", { exact: true }).click();
+  await page.getByText("Product deleted.", { exact: true }).waitFor();
+  await driveRow.waitFor({ state: "detached" });
+  assert.deepEqual(
+    inventory.map((item) => item.id),
+    [product.id],
+  );
+  await page
+    .locator("#records tr")
+    .filter({
+      has: page.getByRole("link", { name: product.name, exact: true }),
+    })
+    .getByRole("button", { name: "Edit", exact: true })
+    .click();
   await page.waitForFunction(() =>
     document.querySelector("#prod-name")?.value.includes("GPU"),
   );
