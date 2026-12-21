@@ -1,38 +1,16 @@
-import "../css/site.css";
 import { decorate } from "./shopping";
 import { browse, suggest } from "./catalog";
 import { supabase } from "./client";
 const el = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
-const brand =
-  '<a class="wordmark" href="index.html"><img src="/byte.svg" alt="">Byte<span>Hub</span></a>';
 export function mountShop() {
   const mast = el("mast");
   if (!mast) return;
-  mast.innerHTML = `<div class="wrap top">${brand}<button type="button" id="explore" aria-label="More navigation" aria-expanded="false" aria-controls="siteLinks"><i class="fa fa-bars"></i></button>
- <form id="search-form" class="search-form" role="search">
- <i class="fa fa-search"></i><input id="search-box" aria-label="Search products" type="search" placeholder="Search products…" required><button aria-label="Submit search"><i class="fa fa-arrow-right"></i></button></form>
- <button id="login-btn" aria-label="Account" aria-controls="login-dropdown"><i class="fa fa-user-o"></i><span>Account</span></button>
- <a href="cart.html" aria-label="Cart" id="bag"><i class="fa fa-shopping-cart"></i><span>Cart</span><b id="count">0</b></a>
- <div class="login-dropdown" id="login-dropdown">
- <div id="auth-guest"><h3>Sign in</h3><form id="login-form">
- <input type="email" autocomplete="email" aria-label="Email" class="box" id="login-email" placeholder="Email address" required>
- <input type="password" autocomplete="current-password" aria-label="Password" class="box" id="login-password" placeholder="Password" required>
- <button class="btn btn-primary">Sign in</button><p><a href="forgot-password.html">Forgot password?</a> · <a href="login.html">Sign-in page</a></p><p>New here? <a href="register.html">Create an account</a></p></form></div>
- <div id="auth-user" style="display:none"><h3 id="user-name"></h3><a href="dashboard.html" class="btn">My account</a><a href="orders.html" class="btn">My orders</a><button id="logout-btn" class="btn">Sign out</button></div>
- </div></div>
- <nav class="wrap links" aria-label="Shop" id="siteLinks"><a href="index.html">Home</a><a href="products.html">All products</a><a href="builder.html">PC Builder</a><a href="saved.html" id="savedLink"><i class="fa fa-heart-o"></i> Saved</a><a href="index.html#Categories">Categories</a><a href="index.html#featured">Featured</a><a href="about.html">About</a><a href="contact.html"><i class="fa fa-headphones"></i> Support</a></nav>`;
-  el("foot").innerHTML =
-    `<div class="wrap">${brand}<a href="faq.html">FAQ</a><a href="about.html">About</a><a href="contact.html">Contact</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><span>Sri Lanka · LKR</span></div>`;
   if (matchMedia("(min-width: 781px)").matches)
     el("search-box").placeholder =
       "Search for components, peripherals and more…";
   el("search-box").value = params.get("search") || "";
   suggest(artwork);
-  const current = location.pathname.split("/").pop() || "index.html";
-  mast
-    .querySelector('a[href="' + current + '"]:not(.wordmark)')
-    ?.setAttribute("aria-current", "page");
   const menu = el("explore"),
     links = el("siteLinks");
   const main = document.querySelector("main");
