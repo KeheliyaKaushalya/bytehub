@@ -1,7 +1,6 @@
 import { supabase } from "./client";
 import { attributes } from "./details";
 
-import "../css/shopping.css";
 
 const $ = (id) => document.getElementById(id);
 function el(tag, value = "", cls = "") {
