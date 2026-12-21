@@ -78,6 +78,7 @@ try {
     sort_order: i + 1,
   }));
   let contact;
+  const roleChanges = [];
   await p.addInitScript(
     (user) =>
       localStorage.setItem(
@@ -102,7 +103,10 @@ try {
     if (name === "user_profiles") json = id ? user : [user, client];
     if (name === "user") json = user;
     if (name === "contacts") contact = args[0];
-    if (name === "set_admin") client.is_admin = args.enabled;
+    if (name === "set_admin") {
+      roleChanges.push(args);
+      if (args.target === client.id) client.is_admin = args.enabled;
+    }
     if (name === "categories")
       json = [{ name: "Memory", id: "1", image_url: "" }];
     if (name === "orders") {
@@ -181,6 +185,12 @@ try {
   await shot("Mobile-Menu");
   await p.keyboard.press("Escape");
   assert.equal(await p.getAttribute("#explore", "aria-expanded"), "false");
+  const button = (scope, name) =>
+    scope.getByRole("button", { name, exact: true });
+  const dialog = (name) => p.getByRole("dialog", { name, exact: true });
+  // Native dialogs close before the close event removes their DOM nodes.
+  const waitForRemoval = () =>
+    p.locator("dialog").waitFor({ state: "detached" });
   for (const name of [
     "admin-categories",
     "admin-users",
@@ -191,35 +201,58 @@ try {
     await p.waitForSelector("#work");
     await widths(name);
     if (name === "admin-users") {
-      await p.getByText("Make admin").click();
+      const account = p
+        .locator("#recordList .entry")
+        .filter({ hasText: client.full_name });
+      const promote = button(account, "Make admin");
+      const grant = dialog("Grant full admin access?");
+      await promote.click();
+      await grant.waitFor();
       await p.keyboard.press("Escape");
+      await waitForRemoval();
+      assert.deepEqual(roleChanges, []);
       assert.equal(client.is_admin, false);
-      await p.getByText("Make admin").click();
-      await p.click(".bhDialog .accept");
-      await p.getByText("Remove admin").waitFor();
+      await promote.click();
+      await button(grant, "Make admin").click();
+      await waitForRemoval();
+      await button(account, "Remove admin").waitFor();
+      assert.deepEqual(roleChanges, [{ target: client.id, enabled: true }]);
     }
     if (name === "admin-faqs") {
       await p.click("#actions button");
-      await p.getByLabel("Question", { exact: true }).fill("A test question");
-      await p.getByLabel("Answer", { exact: true }).fill("Example answer");
-      await p.getByText("Save FAQ").click();
+      const create = dialog("New FAQ");
+      await create
+        .getByLabel("Question", { exact: true })
+        .fill("A test question");
+      await create.getByLabel("Answer", { exact: true }).fill("Example answer");
+      await button(create, "Save FAQ").click();
+      await waitForRemoval();
       const item = p.locator(".faqRow").filter({ hasText: "A test question" });
-      await item.getByText("Edit").click();
-      await p.getByLabel("Answer", { exact: true }).fill("Updated answer");
-      await p.getByText("Save FAQ").click();
+      await button(item, "Edit").click();
+      const edit = dialog("Edit FAQ");
+      await edit.getByLabel("Answer", { exact: true }).fill("Updated answer");
+      await button(edit, "Save FAQ").click();
+      await waitForRemoval();
       await item.getByText("Updated answer").waitFor();
-      await item.getByText("Delete").click();
-      await p.click(".bhDialog .accept");
+      await button(item, "Delete").click();
+      await button(dialog("Remove this question?"), "Delete FAQ").click();
+      await waitForRemoval();
       await item.waitFor({ state: "detached" });
     }
   }
   await shot("Order-Management");
-  await p.locator(".entry button").first().click();
-  await p.getByText("Order details").waitFor();
+  const order = p
+    .locator("#recordList .entry")
+    .filter({ hasText: "#" + orders[0].id.slice(0, 8).toUpperCase() });
+  await button(order, "View").click();
+  await dialog("Order details").waitFor();
   await p.keyboard.press("Escape");
-  await p.locator(".entry select").first().selectOption("shipped");
-  await p.getByLabel("Carrier tracking reference").fill("TEST-123");
-  await p.click(".bhDialog .accept");
+  await waitForRemoval();
+  await order.getByLabel("Order status").selectOption("shipped");
+  const shipment = dialog("Ship this order?");
+  await shipment.getByLabel("Carrier tracking reference").fill("TEST-123");
+  await button(shipment, "Mark shipped").click();
+  await waitForRemoval();
   await p.getByText("Order status updated.").waitFor();
   assert.equal(orders[0].tracking_number, "TEST-123");
   assert.deepEqual(errors, []);
