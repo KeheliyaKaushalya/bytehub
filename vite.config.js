@@ -1,3 +1,4 @@
+import { initialLayout } from "./layout.mjs";
 import { seo } from "./seo.mjs";
 import { readdirSync } from "node:fs";
 import { loadEnv } from "vite";
@@ -20,6 +21,7 @@ export default ({ mode, command, isPreview }) => {
     server: { headers: responseHeaders(origin, true) },
     preview: { headers },
     plugins: [
+      initialLayout(),
       seo(env, { origin, key }),
       {
         name: "bytehub-static-headers",
