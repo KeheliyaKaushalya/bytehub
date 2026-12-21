@@ -4,7 +4,7 @@ const $ = (id) => document.getElementById(id);
 export async function showDetails(p, artwork) {
   const images = [p.image_url, ...(p.gallery || [])].filter(Boolean);
   function choose(i) {
-    const media = artwork(images[i], p.name + " · " + (i + 1));
+    const media = artwork(images[i], p.name + " · " + (i + 1), true);
     $("focus-image").replaceChildren(media);
     $("illustration").textContent =
       media.tagName === "SPAN"
@@ -76,4 +76,56 @@ export function attributes(p) {
     specs.set(name, value);
   if (p.sku) specs.set("SKU", p.sku);
   return specs;
+}
+
+// Use the same record and stock snapshot that the customer sees.
+export function productMetadata(product) {
+  const url = new URL("/product-detail.html", location.origin);
+  url.searchParams.set("id", product.id);
+  const canonical = document.createElement("link");
+  canonical.rel = "canonical";
+  canonical.href = url.href;
+  document.head.append(canonical);
+  const description = (product.description || product.name)
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 160);
+  const meta = (attribute, key, value) => {
+    const tag =
+      document.head.querySelector("meta[" + attribute + '="' + key + '"]') ||
+      document.createElement("meta");
+    tag.setAttribute(attribute, key);
+    tag.content = value;
+    document.head.append(tag);
+  };
+  meta("name", "description", description);
+  meta("property", "og:title", document.title);
+  meta("property", "og:description", description);
+  meta("property", "og:url", url.href);
+  const data = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.name,
+    description,
+    url: url.href,
+    offers: {
+      "@type": "Offer",
+      url: url.href,
+      priceCurrency: "LKR",
+      price: Number(product.price).toFixed(2),
+      availability:
+        "https://schema.org/" +
+        (product.stock_quantity > 0 ? "InStock" : "OutOfStock"),
+    },
+  };
+  if (product.brand) data.brand = { "@type": "Brand", name: product.brand };
+  if (product.sku) data.sku = product.sku;
+  if (/^https:\/\//i.test(product.image_url || "")) {
+    data.image = product.image_url;
+    meta("property", "og:image", product.image_url);
+  }
+  const script = document.createElement("script");
+  script.type = "application/ld+json";
+  script.textContent = JSON.stringify(data).replaceAll("<", "\\u003c");
+  document.head.append(script);
 }
