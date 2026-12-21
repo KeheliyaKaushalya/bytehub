@@ -1,5 +1,4 @@
 import { supabase } from "./client";
-import "../css/catalog.css";
 const el = (id) => document.getElementById(id);
 const money = (n) => "Rs. " + Number(n).toLocaleString("en-US");
 const element = (tag, text = "") => {
