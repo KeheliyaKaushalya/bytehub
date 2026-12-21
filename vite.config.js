@@ -1,8 +1,11 @@
+import { seo } from "./seo.mjs";
 import { readdirSync } from "node:fs";
 import { loadEnv } from "vite";
 import { configuration, responseHeaders } from "./security.mjs";
 export default ({ mode, command, isPreview }) => {
   const env = loadEnv(mode, process.cwd(), [
+    "SITE_URL",
+    "SITEMAP_PRODUCTS",
     "VITE_SUPABASE_",
     "NEXT_PUBLIC_SUPABASE_",
   ]);
@@ -17,6 +20,7 @@ export default ({ mode, command, isPreview }) => {
     server: { headers: responseHeaders(origin, true) },
     preview: { headers },
     plugins: [
+      seo(env, { origin, key }),
       {
         name: "bytehub-static-headers",
         apply: "build",
