@@ -4,10 +4,6 @@ import { showDetails, productMetadata } from "./details";
 let updatePurchase;
 import { supabase } from "./client";
 import { mountShop, home, catalog, artwork, cards } from "./store";
-import "font-awesome/css/font-awesome.min.css";
-import "@fontsource/poppins/latin-400.css";
-import "@fontsource/poppins/latin-600.css";
-import "@fontsource/poppins/latin-700.css";
 // DOM Elements
 let navbar, loginDropdown;
 let currentUser = null;
