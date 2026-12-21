@@ -22,7 +22,7 @@
     "@electric-sql/pglite": "^0.3",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "playwright": "^1.58",
+    "playwright": "^1.66",
     "typescript": "^5",
     "vite": "^8"
   }
