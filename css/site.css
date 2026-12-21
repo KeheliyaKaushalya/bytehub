@@ -41,7 +41,7 @@
 .infoPage .story {
   background:
     linear-gradient(90deg, #100e2d 0%, #141033ea 36%, transparent 74%),
-    url("/image/tower.png") center/cover;
+    url("/image/tower.webp") center/cover;
 }
 .infoPage .story > div {
   max-width: 50rem;
@@ -284,7 +284,7 @@
   .infoPage .story {
     background:
       linear-gradient(90deg, #100e2df5, #171041af),
-      url("/image/tower.png") 70% center/cover;
+      url("/image/tower-small.webp") 70% center/cover;
   }
   .infoPage .story > div {
     width: 100%;
