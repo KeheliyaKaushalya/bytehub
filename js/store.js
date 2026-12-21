@@ -94,7 +94,7 @@ const kinds = [
   "mice",
   "headsets",
 ];
-export function artwork(url, name) {
+export function artwork(url, name, priority = false) {
   const img = document.createElement("img");
   if (url?.startsWith("data:image/svg+xml;base64,")) {
     try {
@@ -115,7 +115,9 @@ export function artwork(url, name) {
     } catch {}
   }
   img.alt = name;
-  img.loading = "lazy";
+  img.loading = priority ? "eager" : "lazy";
+  img.decoding = "async";
+  if (priority) img.fetchPriority = "high";
   img.onerror = () => {
     img.onerror = null;
     img.src = "/byte.svg";
@@ -156,8 +158,12 @@ export function cards(node, rows, add) {
   }
   decorate(node, rows);
 }
-const categories = () => supabase.from("categories").select("*").order("name");
-const products = () => supabase.from("products").select("*, categories(name)");
+const categories = () =>
+  supabase.from("categories").select("id,name,image_url").order("name");
+const products = () =>
+  supabase
+    .from("products")
+    .select("id,name,image_url,stock_quantity,price,categories(name)");
 const retry =
   '<p class="none">Could not load the catalog. <a href="">Try again</a></p>';
 export async function home(add) {
