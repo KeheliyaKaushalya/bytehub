@@ -1,0 +1,24 @@
+@import "font-awesome/css/font-awesome.min.css";
+
+/* Keep the first visible typeface stable on slow connections. */
+@font-face {
+  font-family: Poppins;
+  font-style: normal;
+  font-weight: 400;
+  font-display: optional;
+  src: url("/node_modules/@fontsource/poppins/files/poppins-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: Poppins;
+  font-style: normal;
+  font-weight: 600;
+  font-display: optional;
+  src: url("/node_modules/@fontsource/poppins/files/poppins-latin-600-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: Poppins;
+  font-style: normal;
+  font-weight: 700;
+  font-display: optional;
+  src: url("/node_modules/@fontsource/poppins/files/poppins-latin-700-normal.woff2") format("woff2");
+}
