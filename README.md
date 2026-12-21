@@ -1,8 +1,41 @@
-# ByteHub | Phase 11
+# ByteHub | Phase 12
 
 ByteHub is a PC hardware storefront with a responsive Vite frontend, React and TypeScript account pages, and Supabase Auth and PostgreSQL. The storefront includes a category shelf, featured products, search, sorting and stock filters. The administration pages manage products, categories, orders, users and FAQs.
 
-## Upgrade from Phase 10
+## Upgrade from Phase 11
+
+Apply the Phase 12 patch to a clean Phase 11 checkout. Keep the existing database through migration 009 and the same public Supabase settings. No new packages or SQL are required.
+
+### Storefront performance
+
+The homepage and About page preload one WebP hero per viewport. The mobile file is 48,044 bytes and the desktop file is 173,500 bytes. The component illustration is 173,558 bytes. Original PNGs remain available for existing URLs and the upload tests. Product images outside the main gallery view load lazily. Checkout and review modules load on demand. Featured products and cart items request only the database columns needed for display.
+
+### Search and sharing
+
+Set SITE_URL in .env to the actual public HTTPS storefront origin without a subpath when you have a domain. Leave it unset during local development. Build output always includes robots.txt. With SITE_URL configured, the build also emits sitemap.xml, canonical links for public pages and absolute social image URLs. Set SITEMAP_PRODUCTS=true to include product IDs in the sitemap. This optional step reads public IDs in batches using the configured browser key. Rebuild when products are added or removed. A failed query stops that build.
+
+Product pages add canonical links and Product JSON-LD with LKR prices and stock after loading the selected item. Share crawlers that do not run JavaScript see the generic product preview. Admin, account and transaction pages request no indexing. Database permissions remain responsible for access control.
+
+### Build and delivery
+
+Use Node 24. Run the following commands from the repository root.
+
+```powershell
+npm ci
+npm test
+npm run build
+node tests/build.mjs
+npx playwright install chromium
+node tests/production.mjs
+```
+
+The production browser test intercepts external requests with fixtures. The build checks the page metadata, sitemap when enabled, image sizes and an 85 KB gzip limit on initial homepage scripts.
+
+GitHub Actions runs on pull requests, pushes to main and manual dispatch. The verification job uses fixture settings. It runs the build, database tests and ten browser suites. Dependabot checks npm and GitHub Actions weekly.
+
+To enable delivery, add SITE_URL, NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY as repository variables under Settings → Secrets and variables → Actions → Variables. Only use public values. Optionally add SITEMAP_PRODUCTS with the value true. A successful main run with all three required variables creates a release artifact from dist for seven days. Without them the packaging job is skipped. The workflow does not publish to a host. Deploy the artifact at the domain root and check the response headers below.
+
+## Previous upgrade from Phase 10 to Phase 11
 
 Apply the patch on a clean Phase 10 checkout. Run the complete `supabase/migrations/009_hardening.sql` file once in the same Supabase project after 008. Test on staging before deployment. No additional packages are required.
 
