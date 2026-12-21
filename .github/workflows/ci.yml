@@ -61,7 +61,7 @@ jobs:
         run: |
           npm run build
           node tests/build.mjs
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: bytehub-${{ github.sha }}
           path: dist/
