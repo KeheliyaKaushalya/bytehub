@@ -19,7 +19,7 @@
     "react-dom": "^19"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "^0.3",
+    "@electric-sql/pglite": "^0.6",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "playwright": "^1.58",
